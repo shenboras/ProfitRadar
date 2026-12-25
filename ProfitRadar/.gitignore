@@ -1,0 +1,11 @@
+__pycache__/
+.DS_Store
+
+.venv/
+
+*.prlic
+*.pem
+
+.build-env/
+build/
+dist/

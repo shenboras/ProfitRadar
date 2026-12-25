@@ -1,0 +1,4 @@
+order_id,currency,shipping_cost,fees,ads,other_cost,refund,recovered_cost
+#101,EUR,8,3,15,0,0,0
+#102,EUR,4,1,2,0,20,12.50
+#103,USD,5,1,0,0,0,0

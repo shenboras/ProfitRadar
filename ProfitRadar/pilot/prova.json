@@ -1,0 +1,45 @@
+{
+  "version": "0.9",
+  "utc": "2026-12-25T01:24:41.856560+00:00",
+  "source": "demo",
+  "campaign_mapping": true,
+  "totals_match": true,
+  "checks": [
+    {
+      "mode": "standard",
+      "elapsed_ms": 0.153,
+      "match": true,
+      "differences": []
+    },
+    {
+      "mode": "ads",
+      "elapsed_ms": 0.178,
+      "match": true,
+      "differences": []
+    },
+    {
+      "mode": "cost",
+      "elapsed_ms": 0.17,
+      "match": true,
+      "differences": []
+    },
+    {
+      "mode": "full",
+      "elapsed_ms": 0.179,
+      "match": true,
+      "differences": []
+    },
+    {
+      "mode": "products",
+      "elapsed_ms": 0.19,
+      "match": true,
+      "differences": []
+    },
+    {
+      "mode": "shopify_ads",
+      "elapsed_ms": 0.209,
+      "match": true,
+      "differences": []
+    }
+  ]
+}

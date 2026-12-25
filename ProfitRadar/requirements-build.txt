@@ -1,0 +1,3 @@
+-r requirements-export.txt
+-r requirements-license.txt
+pyinstaller==6.21.0
