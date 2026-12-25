@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 import tracemalloc
 
-from profitradar.reports import calculate, examples
+from profitradar.reports import _calculate as calculate, examples
 
 
 def benchmark() -> None:

@@ -1,10 +1,18 @@
-# Nexvora ProfitRadar 1.0.0-rc1
+# Nexvora ProfitRadar 1.0.0
 
 Tek mağazanın sipariş katkısını yerel olarak hesaplar. Python 3.14 ile test edildi. Temel raporlar ek paket gerektirmez. Excel ve PDF için aşağıdaki isteğe bağlı paketleri kullanın. Rapor üretimi çevrimdışıdır.
 
+## Standart ve Pro · Derleme 3
+
+[Planlar, fiyatlandırma, lisans düzenleme ve yedekleme](PLANS.md). Standart CSV, Shopify sipariş katkısı ve SKU maliyetleri ücretsizdir. Ürün katkısı, reklam, mutabakat ve Excel/PDF örnek komutları etkin Pro gerektirir. Sabit örneklerle pilot provası herkese açıktır.
+
+## Yayın durumu
+
+1.0.0 yerel derlemesi test edildi. Ticari dağıtım için [yayın kılavuzundaki](RELEASE.md) gerekli onaylar bekleniyor. [RC1 arşivi](dist/1.0.0-rc1/ProfitRadar-1.0.0-rc1-macOS-arm64.zip) geri dönüş için korunmuştur. Yerel ZIP'ler Git'e dahil edilmez.
+
 ## macOS uygulaması
 
-Apple Silicon için [yerel sürüm adayı](dist/1.0.0-rc1/ProfitRadar-1.0.0-rc1-macOS-arm64.zip) Python çalışma zamanını içerir. [Kurulum, paket kontrolleri ve yayın durumu](RELEASE.md) belgesini inceleyin. Bu pakette ticari yayıncı anahtarı ve Apple noter onayı yoktur.
+Apple Silicon için [yerel macOS paketi](dist/1.0.0/3/ProfitRadar-1.0.0-b3-local-macOS-arm64.zip) Python çalışma zamanını içerir. [Kurulum, paket kontrolleri ve yayın durumu](RELEASE.md) belgesini inceleyin. Bu pakette ticari yayıncı anahtarı ve Apple noter onayı yoktur.
 
 Masaüstünde **Yardım** düğmesi kullanım özeti, sürüm ve lisans durumunu seçilen dilde gösterir. Kaynak koddan sürümü görmek için `.venv/bin/python -m profitradar --version` çalıştırın. Aşağıdaki geliştirme komutları kaynak proje içindir.
 
@@ -16,7 +24,7 @@ Altı raporu örnek veriler ve sabit kontrol toplamlarıyla sınamak için Profi
 .venv/bin/python -m profitradar.pilot --demo
 ```
 
-Masaüstünde raporu oluşturun ve üst çubuktan **Mutabakat** seçin. Standart CSV ve standart reklam örnekleri için [standart kontrol](examples/control_standard.csv), diğer dört örnek için [Shopify kontrol](examples/control_shopify.csv) dosyasını kullanın. Bu işlem ekranda seçili para birimi dahil mevcut raporun bütün para birimlerini karşılaştırır.
+Pro ile masaüstünde raporu oluşturun ve üst çubuktan **Mutabakat** seçin. Standart CSV ve standart reklam örnekleri için [standart kontrol](examples/control_standard.csv), diğer dört örnek için [Shopify kontrol](examples/control_shopify.csv) dosyasını kullanın. Bu işlem ekranda seçili para birimi dahil mevcut raporun bütün para birimlerini karşılaştırır.
 
 [Katılımcı görevleri, gerçek veri komutları ve kabul ölçütleri](pilot/README.md) ile [oturum formu](pilot/oturum.md) pilot klasöründedir. Gerçek mağaza kontrollerini bağımsız verilerle, proje dışında çalıştırın. Sentetik prova gerçek kullanıcı onayı yerine geçmez.
 
@@ -64,7 +72,7 @@ ProfitRadar klasöründe aşağıdaki komutları çalıştırın. Excel ölçüm
 
 ## Çevrimdışı lisanslama (v0.7)
 
-Standart kullanımda altı rapor, üç dil ve normal Excel/PDF çıktıları açık kalır. Pro, çıktıların not alanına imzalı lisans sahibinin adını ekler. Bu tercih varsayılan olarak kapalıdır. Lisans dosyasının imzası Excel veya PDF belgesine dijital imza eklemez.
+Standart süresiz ücretsizdir. Ürün katkısı, reklam analizleri, mutabakat ve Excel/PDF için aktif Pro gerekir. Pro, çıktıların not alanına imzalı lisans sahibinin adını ekleyebilir. Bu tercih varsayılan olarak kapalıdır. Lisans dosyasının imzası Excel veya PDF belgesine dijital imza eklemez.
 
 Lisans işlemleri için proje ortamına `.venv/bin/python -m pip install -r requirements-license.txt` ile cryptography kurulur. Excel ve PDF için aşağıdaki dışa aktarma paketleri de gerekir. Rapor hesaplamaları bu paketler olmadan çalışır.
 
@@ -90,7 +98,7 @@ Bu kaynak ağacına ticari anahtar dahil edilmemiştir. Pro etkinleştirmesi iç
 ```sh
 .venv/bin/python -m tools.issuer init --key "$HOME/profitradar-issuer.pem"
 .venv/bin/python -m tools.issuer public --key "$HOME/profitradar-issuer.pem" --out profitradar/issuer.pub
-.venv/bin/python -m tools.issuer issue --key "$HOME/profitradar-issuer.pem" --owner "Demo Store" --start 2027-01-01 --end 2027-12-31 --out customer.prlic
+.venv/bin/python -m tools.issuer issue --key "$HOME/profitradar-issuer.pem" --owner "Demo Store" --start "$(date -u +%F)" --plan trial --customer DEMO-001 --reference TRIAL-001 --paid-eur 0 --out "$HOME/demo.prlic"
 ```
 
 Örnek tarihleri ve adı gerçek sözleşmeye göre değiştirin. Araç parolayı terminalde sorar ve mevcut dosyaların üzerine yazmaz. Parolalı özel anahtarı ve parolayı ayrı güvenli yerlerde yedekleyin. Özel anahtar ve yönetici araçları müşteri paketine girmez. Uygulamaya yalnızca `profitradar/issuer.pub` eklenir. Müşteriye kendi .prlic dosyasını verin. Açık anahtarın değiştirilmesi önceki anahtarla imzalanan lisansları geçersiz kılar.

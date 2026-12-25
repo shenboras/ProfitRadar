@@ -10,19 +10,20 @@ from time import perf_counter
 
 from . import DISPLAY_VERSION
 from .i18n import InputError, translate
-from .reconcile import describe_difference, load_controls, reconcile
-from .reports import EXAMPLES, calculate, examples
+from .access import require
+from .reconcile import _compare_result, describe_difference, load_controls
+from .reports import EXAMPLES, _calculate, examples
 
 SUITES = {"standard": ("standard", "ads"), "shopify": ("cost", "full", "products", "shopify_ads")}
 
 
-def run_suite(suite: str, files: dict[str, Path], controls: Path) -> list[dict]:
+def _run_suite(suite: str, files: dict[str, Path], controls: Path) -> list[dict]:
     expected = load_controls(controls)
     checks = []
     for mode in SUITES[suite]:
         start = perf_counter()
-        result = calculate(mode, files)
-        differences = reconcile(result, mode, expected)
+        result = _calculate(mode, files)
+        differences = _compare_result(result, mode, expected)
         elapsed = round((perf_counter() - start) * 1000, 3)
         del result
         print(f"{translate('tr', mode)} | {elapsed} ms | " + ("FARK" if differences else "EŞLEŞTİ"))
@@ -76,14 +77,15 @@ def main() -> int:
                 files = examples(mode)
                 if suite == "shopify":
                     files["orders"] = EXAMPLES / "products.csv"
-                checks.extend(run_suite(suite, files, EXAMPLES / f"control_{suite}.csv"))
+                checks.extend(_run_suite(suite, files, EXAMPLES / f"control_{suite}.csv"))
         else:
+            require("reconcile")
             files = {"orders": args.standard or args.shopify}
             if args.shopify:
                 files.update(sku=args.sku_costs, expenses=args.expenses)
             if args.campaigns:
                 files["campaigns"] = args.campaigns
-            checks = run_suite("shopify" if args.shopify else "standard", files, args.controls)
+            checks = _run_suite("shopify" if args.shopify else "standard", files, args.controls)
         matched = all(check["match"] for check in checks)
         if args.json:
             save_evidence(args.json, {

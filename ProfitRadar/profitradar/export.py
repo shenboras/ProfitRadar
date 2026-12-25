@@ -5,6 +5,7 @@ from contextlib import ExitStack
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+from .access import require
 from .document import sections
 from .i18n import InputError, translate
 from .license_store import require_owner
@@ -13,6 +14,13 @@ from .reports import Results
 
 def save_reports(results: Results, mode: str, lang: str, targets: dict[str, Path],
                  *, overwrite: bool = False, branded: bool = False) -> None:
+    for kind in targets:
+        require(kind)
+    _write_reports(results, mode, lang, targets, overwrite=overwrite, branded=branded)
+
+
+def _write_reports(results: Results, mode: str, lang: str, targets: dict[str, Path],
+                   *, overwrite: bool = False, branded: bool = False) -> None:
     for kind, path in targets.items():
         if kind not in ("xlsx", "pdf") or path.suffix.lower() != "." + kind:
             raise InputError("suffix", "." + kind)

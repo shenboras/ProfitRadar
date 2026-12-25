@@ -1,4 +1,6 @@
+from .paid import run_paid
 import unittest
+from .paid import active_license
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -7,6 +9,9 @@ from profitradar.reports import calculate, examples
 
 
 class ProductReportTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.enterContext(active_license())
+
     def test_totals(self) -> None:
         result = calculate("products", examples("products"))
         self.assertEqual(set(result.products), {"EUR", "USD"})
@@ -45,7 +50,7 @@ class ProductCliTests(unittest.TestCase):
         command = [sys.executable, "-m", "profitradar", str(files["orders"]), "--products"]
         options = ["--sku-costs", str(files["sku"]), "--expenses", str(files["expenses"])]
         for extra, expected in [([], 2), (options, 0)]:
-            result = subprocess.run(command + extra, capture_output=True, text=True,
+            result = run_paid(command + extra, capture_output=True, text=True,
                                     cwd=files["orders"].parents[1])
             self.assertEqual(result.returncode, expected, result.stderr)
             if expected:

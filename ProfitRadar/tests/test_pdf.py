@@ -1,4 +1,5 @@
 import unittest
+from .paid import active_license
 from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -9,6 +10,9 @@ from profitradar.reports import FIELDS, calculate, examples
 
 @unittest.skipUnless(find_spec("reportlab") and find_spec("pdfplumber"), "reportlab, pdfplumber")
 class PdfTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.enterContext(active_license())
+
     def test_languages(self) -> None:
         import pdfplumber
         from profitradar.pdf import write_pdf

@@ -4,6 +4,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from . import DISPLAY_VERSION
+from .access import require
 from .engine import Report
 from .export import save_reports
 from .i18n import LANGUAGES
@@ -100,6 +101,8 @@ def main() -> int:
     try:
         if any(p.resolve() == f.resolve() for p in targets.values() for f in files.values()):
             parser.error("Kaynak dosya korunuyor")
+        for kind in targets:
+            require(kind)
         result = calculate(mode, files)
         if targets:
             save_reports(result, mode, args.export_lang, targets, overwrite=args.overwrite,

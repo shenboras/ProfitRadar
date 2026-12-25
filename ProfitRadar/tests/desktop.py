@@ -1,7 +1,9 @@
 """Native checks. Run explicitly with python3 -m unittest tests.desktop."""
 
+import gc
 import tkinter as tk
 import unittest
+from .paid import active_license
 from time import monotonic, sleep
 from tkinter import ttk
 from unittest.mock import patch
@@ -12,6 +14,8 @@ from profitradar.reports import examples
 
 class DesktopTests(unittest.TestCase):
     def setUp(self) -> None:
+        self.enterContext(active_license())
+        gc.collect()  # Finalize old Tk interpreters on the main thread.
         self.root = tk.Tk()
         self.errors = []
         self.root.report_callback_exception = lambda *args: self.errors.append(args)
@@ -20,6 +24,8 @@ class DesktopTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         self.app.close()
+        del self.app, self.root
+        gc.collect()
         self.assertFalse(self.errors)
 
     def wait_for_result(self) -> None:
@@ -225,3 +231,24 @@ class DesktopTests(unittest.TestCase):
             self.assertIn(DISPLAY_VERSION, texts[0])
             self.assertIn(self.app.text("scope_help"), texts)
             panel.winfo_children()[-1].invoke()
+
+    def test_standard_limits_and_expiry(self) -> None:
+        from profitradar.licensing import Status
+
+        self.select(self.app.modes, 3)
+        self.app.demo_button.invoke()
+        self.wait_for_result()
+        self.assertTrue(self.app.results.products)
+        with patch("profitradar.license_store.current", return_value=Status("license_expired")), \
+             patch.object(self.app, "license_dialog") as dialog:
+            self.app.draw()
+            self.assertEqual(self.app.mode, "standard")
+            self.assertIsNone(self.app.results)
+            self.app.select_mode("ads")
+            dialog.assert_called_once()
+            self.app.demo_button.invoke()
+            self.wait_for_result()
+            self.assertIn("A-1006", self.output())
+            self.app.check_totals()
+            self.app.export_report("pdf")
+            self.assertEqual(dialog.call_count, 3)

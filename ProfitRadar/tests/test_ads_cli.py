@@ -1,3 +1,4 @@
+from .paid import run_paid
 import subprocess
 import sys
 import unittest
@@ -6,7 +7,7 @@ from profitradar.reports import EXAMPLES
 
 
 def run_cli(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run([sys.executable, "-m", "profitradar", *args], cwd=EXAMPLES.parent,
+    return run_paid([sys.executable, "-m", "profitradar", *args], cwd=EXAMPLES.parent,
                           capture_output=True, text=True)
 
 

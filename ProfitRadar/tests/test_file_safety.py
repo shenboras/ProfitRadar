@@ -1,5 +1,6 @@
 import os
 import unittest
+from .paid import active_license
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -13,6 +14,7 @@ from profitradar.reports import calculate, examples
 
 class FileSafetyTests(unittest.TestCase):
     def setUp(self) -> None:
+        self.enterContext(active_license())
         directory = self.enterContext(TemporaryDirectory())
         self.root = Path(directory)
 

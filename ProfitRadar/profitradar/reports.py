@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
 
+from .access import require
 from .ads import AdReport, analyze
 from .campaigns import load_campaigns
 from .costs import load_catalog, load_expenses
@@ -44,6 +45,11 @@ class Results:
 
 
 def calculate(mode: str, files: dict[str, Path]) -> Results:
+    require(mode)
+    return _calculate(mode, files)
+
+
+def _calculate(mode: str, files: dict[str, Path]) -> Results:
     if mode in ("standard", "ads"):
         orders = load_orders(files["orders"])
     else:

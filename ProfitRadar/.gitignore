@@ -9,3 +9,9 @@ __pycache__/
 .build-env/
 build/
 dist/
+
+tmp/*.log
+*.p12
+*.p8
+
+*.sales.sqlite3*

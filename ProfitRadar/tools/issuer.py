@@ -10,6 +10,7 @@ from cryptography.hazmat.primitives import serialization as pem
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from profitradar.licensing import License
+from .sales import generate
 
 
 def create_key(path: Path, password: bytes) -> None:
@@ -41,10 +42,14 @@ def main() -> None:
     parser.add_argument("--out", type=Path)
     parser.add_argument("--owner")
     parser.add_argument("--start", type=date.fromisoformat)
-    parser.add_argument("--end", type=date.fromisoformat)
+    parser.add_argument("--plan", choices=["pro", "trial", "pilot"])
+    parser.add_argument("--customer", help="Kalıcı müşteri kodu")
+    parser.add_argument("--reference", help="Tekil işlem kodu")
+    parser.add_argument("--paid-eur", type=int, help="Doğrulanmış tutar, tam euro")
     args = parser.parse_args()
-    if args.action == "issue" and not (args.owner and args.start and args.end):
-        parser.error("--owner, --start ve --end gerekli")
+    if args.action == "issue" and not (args.owner and args.start and args.plan and
+                                      args.customer and args.reference and args.paid_eur is not None):
+        parser.error("--owner, --start, --plan, --customer, --reference, --paid-eur gerekli")
     if args.action != "init":
         suffix = ".pub" if args.action == "public" else ".prlic"
         if not args.out or args.out.suffix != suffix:
@@ -60,7 +65,12 @@ def main() -> None:
         if args.action == "public":
             data = key.public_key().public_bytes_raw()
         else:
-            data = issue(key, License(args.owner, args.start, args.end))
+            if args.out.exists() or args.out.is_symlink():
+                raise FileExistsError(args.out)
+            ledger = args.key.resolve().with_suffix(".sales.sqlite3")
+            offer, data = generate(key, ledger, args.customer, args.reference,
+                                   args.owner, args.plan, args.start, args.paid_eur)
+            print(f"{offer} · {args.paid_eur} EUR")
         with args.out.open("xb") as stream:
             stream.write(data)
     except (OSError, ValueError, TypeError) as error:

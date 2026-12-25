@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from .access import require
 from .i18n import InputError, translate
 from .reader import PRECISION, parse_amount
 from .reports import Results, units
@@ -83,6 +84,11 @@ def compare(expected: Totals, actual: Totals, *, internal: bool = False) -> list
 
 
 def reconcile(result: Results, mode: str, controls: Totals) -> list[Difference]:
+    require("reconcile")
+    return _compare_result(result, mode, controls)
+
+
+def _compare_result(result: Results, mode: str, controls: Totals) -> list[Difference]:
     totals = collect(result, mode)
     differences = compare(controls, totals)
     if mode == "products":
@@ -115,4 +121,5 @@ def describe_difference(diff: Difference, lang: str) -> str:
 
 
 def check_file(result: Results, mode: str, path: Path) -> list[Difference]:
-    return reconcile(result, mode, load_controls(path))
+    require("reconcile")
+    return _compare_result(result, mode, load_controls(path))

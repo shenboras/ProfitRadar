@@ -2,6 +2,8 @@
 
 **Durum:** Sentetik prova tamamlandı. Gerçek mağaza ile karşılaştırma ve katılımcı oturumları henüz yapılmadı. Otomatik testler ticari sürüm onayı vermez.
 
+Derleme 3 ile gerçek kontrol dosyası, ürün katkısı, reklam analizi ve Excel/PDF için Pro gerekir. Oturumdan önce [30 günlük pilot lisansını](../PLANS.md) etkinleştirin. CLI üzerinden --demo sabit verilerle lisanssız çalışır.
+
 ## 1. Hazırlık
 
 Bir ekip üyesi kontrol toplamlarını hazırlasın, diğeri karşılaştırmayı çalıştırsın. Aynı mağaza, dönem, saat dilimi, sipariş kapsamı ve para birimlerini kullanın. İptal, vergi ve iade kapsamını [veri sözleşmesiyle](../README.md) eşitleyin. Katılımcının onayını alın. Gerçek dosyaları proje dışında, mağaza sahibinin kontrolünde tutun. Shopify dosyasından gereksiz müşteri sütunlarını çıkarın. Gerekirse sipariş ve SKU kimliklerini tüm dosyalarda aynı şekilde takma kodlarla değiştirin.

@@ -1,4 +1,5 @@
 import unittest
+from .paid import active_license
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -8,6 +9,9 @@ from profitradar.reports import EXAMPLES, FIELDS, calculate, examples
 
 
 class ReconciliationTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.enterContext(active_license())
+
     def test_examples(self) -> None:
         for mode in FIELDS:
             name = "standard" if mode in ("standard", "ads") else "shopify"

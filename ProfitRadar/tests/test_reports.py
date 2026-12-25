@@ -1,10 +1,14 @@
 import unittest
+from .paid import active_license
 from fractions import Fraction
 
 from profitradar.reports import calculate, examples, metrics, percentage, units
 
 
 class ReportTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.enterContext(active_license())
+
     def test_standard(self) -> None:
         result = calculate("standard", examples("standard"))
         report, = result.reports

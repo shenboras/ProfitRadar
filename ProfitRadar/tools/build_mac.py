@@ -8,12 +8,12 @@ import sys
 from importlib.metadata import distributions
 from pathlib import Path
 
-from profitradar import APP_NAME, BUNDLE_ID, DISPLAY_VERSION, __version__
+from profitradar import APP_NAME, BUNDLE_ID, BUILD_NUMBER, DISPLAY_VERSION, __version__
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "packaging_macos"
-WORK = ROOT / "build" / DISPLAY_VERSION
-DIST = ROOT / "dist" / DISPLAY_VERSION
+WORK = ROOT / "build" / DISPLAY_VERSION / BUILD_NUMBER
+DIST = ROOT / "dist" / DISPLAY_VERSION / BUILD_NUMBER
 
 
 def assets() -> list[Path]:
@@ -39,7 +39,7 @@ def notices() -> Path:
         for dist in sorted(distributions(), key=lambda d: d.name.lower()):
             print(f"\n{dist.name} {dist.version}", file=out)
             for item in dist.files or ():
-                if item.name.lower().startswith(("license", "copying", "notice")):
+                if item.name.lower().startswith(("license", "licence", "copying", "notice")):
                     print(item.locate().read_text(errors="replace"), file=out)
     return target
 
@@ -62,16 +62,20 @@ def icon() -> Path:
     return path
 
 
-def build() -> None:
+def build(identity: str | None = None, destination: Path = DIST) -> None:
     if sys.platform != "darwin" or platform.machine() != "arm64":
         raise SystemExit("macOS arm64 required")
+    if identity and not identity.startswith("Developer ID Application: "):
+        raise ValueError("Developer ID Application identity required")
     WORK.mkdir(parents=True, exist_ok=True)
     command = [sys.executable, "-m", "PyInstaller", "--windowed", "--onedir",
                "--name", APP_NAME, "--osx-bundle-identifier", BUNDLE_ID,
                "--target-arch", "arm64", "--icon", str(icon()), "--specpath", str(WORK),
-               "--distpath", str(DIST), "--workpath", str(WORK / "cache"),
+               "--distpath", str(destination), "--workpath", str(WORK / "cache"),
                "--paths", str(ROOT), "--add-data", f"{notices()}:.",
                "--exclude-module", "tools", "--exclude-module", "tests"]
+    if identity:
+        command.extend(["--codesign-identity", identity])
     for path in assets():
         command.extend(["--add-data", f"{path}:examples"])
     public = ROOT / "profitradar" / "issuer.pub"
@@ -82,11 +86,16 @@ def build() -> None:
     command.append(str(CONFIG / "launch.py"))
     env = dict(os.environ, PYINSTALLER_CONFIG_DIR=str(WORK / "config"))
     subprocess.run(command, cwd=ROOT, env=env, check=True)
-    app = DIST / f"{APP_NAME}.app"
+    app = destination / f"{APP_NAME}.app"
     plist = app / "Contents" / "Info.plist"
-    for key, value in [("CFBundleShortVersionString", __version__), ("CFBundleVersion", "1")]:
+    for key, value in [("CFBundleShortVersionString", __version__), ("CFBundleVersion", BUILD_NUMBER)]:
         subprocess.run(["plutil", "-replace", key, "-string", value, str(plist)], check=True)
-    sign_local(app)
+    channel = "commercial" if identity else "local"
+    subprocess.run(["plutil", "-replace", "NexvoraChannel", "-string", channel, str(plist)], check=True)
+    if identity:
+        subprocess.run(["codesign", "--force", "--options", "runtime", "--timestamp",
+                        "--sign", identity, str(app)], check=True)
+    # Local signing happens in release_mac after staging outside synced folders.
 
 
 def sign_local(app: Path) -> None:

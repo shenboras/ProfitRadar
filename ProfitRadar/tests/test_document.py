@@ -1,4 +1,5 @@
 import unittest
+from .paid import active_license
 from decimal import Decimal
 
 from profitradar.document import sections
@@ -7,6 +8,9 @@ from profitradar.reports import FIELDS, calculate, examples
 
 
 class DocumentTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.enterContext(active_license())
+
     def test_all_modes(self) -> None:
         for mode in FIELDS:
             result = calculate(mode, examples(mode))

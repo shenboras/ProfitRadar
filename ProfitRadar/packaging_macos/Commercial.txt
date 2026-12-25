@@ -1,0 +1,23 @@
+Nexvora ProfitRadar 1.0.0 | macOS Apple Silicon
+
+TR
+ProfitRadar uygulamasını Uygulamalar klasörüne kopyalayın ve açın.
+Standart CSV ile Örnek yükle seçeneğini kullanın. Beklenen katkı 67 EUR.
+Pro mutabakatı için Controls/control_standard.csv dosyasını seçin.
+Shopify örneklerinde Controls/control_shopify.csv kullanın.
+Pro lisansınızı Lisans > Etkinleştir / Yenile bölümünden ekleyebilirsiniz.
+Raporlar yerel olarak oluşturulur. Finansal verilerinizi paylaşmadan önce inceleyin.
+
+EN
+Copy ProfitRadar to Applications and open it. Load the Standard CSV example.
+Expected contribution is EUR 67. With Pro, reconcile with Controls/control_standard.csv.
+Use Controls/control_shopify.csv for Shopify examples.
+Import a Pro license under License > Activate / Renew.
+Reports are generated locally. Review financial information before sharing.
+
+BG
+Копирайте ProfitRadar в Applications и отворете приложението.
+Заредете пример за Стандартен CSV. Очакваният принос е 67 EUR.
+С Pro сверете с Controls/control_standard.csv или Controls/control_shopify.csv за Shopify.
+Добавете Pro лиценз от Лиценз > Активиране / Подновяване.
+Отчетите се създават локално. Прегледайте данните преди споделяне.

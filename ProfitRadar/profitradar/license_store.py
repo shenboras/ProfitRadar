@@ -1,11 +1,13 @@
 """Local per-user activation shared by desktop and command line."""
 
 import os
+from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from .i18n import InputError, translate
 from .inputs import regular_file
+from .plans import ANNUAL_EUR, FREE_DAYS, LAUNCH_EUR, LAUNCH_LIMIT, OFFERS, reminder
 from .licensing import LIMIT, PUBLIC_KEY, Status, verify
 
 
@@ -76,5 +78,25 @@ def describe_status(status: Status, lang: str) -> str:
     text = translate(lang, status.key)
     if status.license:
         item = status.license
+        if item.offer in OFFERS:
+            text += " · " + translate(lang, item.offer)
         text += f"\n{item.owner}\n{item.start} – {item.end} (UTC)"
-    return text
+    notice = expiration_notice(status, lang)
+    return text + ("\n" + notice if notice else "")
+
+
+def expiration_notice(status: Status, lang: str) -> str:
+    if status.key != "license_active" or not status.license:
+        return ""
+    days = reminder(status.license.end, datetime.now(UTC).date())
+    if days is None:
+        return ""
+    return translate(lang, "expires", days) if days else translate(lang, "expires_today")
+
+
+def plans_text(lang: str) -> str:
+    return "\n\n".join((
+        translate(lang, "pricing", ANNUAL_EUR, LAUNCH_LIMIT, LAUNCH_EUR),
+        translate(lang, "pro_help"),
+        translate(lang, "trial_info", FREE_DAYS["trial"], FREE_DAYS["pilot"]),
+    ))

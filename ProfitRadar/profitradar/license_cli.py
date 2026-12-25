@@ -15,9 +15,13 @@ def main() -> int:
     parser.add_argument("--lang", choices=LANGUAGES, default="tr")
     actions = parser.add_subparsers(dest="action", required=True)
     actions.add_parser("status")
+    actions.add_parser("plans")
     actions.add_parser("activate").add_argument("path", type=Path)
     actions.add_parser("remove")
     args = parser.parse_args()
+    if args.action == "plans":
+        print(store.plans_text(args.lang))
+        return 0
     try:
         if args.action == "activate":
             status = store.activate(args.path)

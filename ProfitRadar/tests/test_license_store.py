@@ -1,5 +1,5 @@
 import unittest
-from datetime import date
+from datetime import UTC, date, datetime
 from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -109,8 +109,8 @@ class StoreTests(unittest.TestCase):
         store.activate(self.source)
         with patch("tools.issuer.getpass", return_value="temporary test password"):
             for args in [["init"], ["public", "--out", str(public)],
-                         ["issue", "--owner", "Renewed", "--start", "2020-01-01",
-                          "--end", "2099-12-31", "--out", str(signed)]]:
+                         ["issue", "--owner", "Renewed", "--start", datetime.now(UTC).date().isoformat(),
+                          "--customer", "C1", "--reference", "R1", "--plan", "pro", "--paid-eur", "49", "--out", str(signed)]]:
                 with patch("sys.argv", ["issuer", "--key", str(private), *args]):
                     main()
         with self.assertRaises(InputError):

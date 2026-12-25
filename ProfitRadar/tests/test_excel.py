@@ -1,4 +1,5 @@
 import unittest
+from .paid import active_license
 from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -9,6 +10,9 @@ from profitradar.reports import FIELDS, calculate, examples
 
 @unittest.skipUnless(find_spec("openpyxl"), "openpyxl")
 class ExcelTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.enterContext(active_license())
+
     def test_reopen(self) -> None:
         from openpyxl import load_workbook
         from profitradar.excel import write_excel

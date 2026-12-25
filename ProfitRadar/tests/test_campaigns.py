@@ -1,4 +1,5 @@
 import unittest
+from .paid import active_license
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -8,6 +9,9 @@ from profitradar.reports import calculate, examples
 
 
 class CampaignTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.enterContext(active_license())
+
     def test_invalid(self) -> None:
         with TemporaryDirectory() as directory:
             path = Path(directory) / "campaigns.csv"

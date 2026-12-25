@@ -6,8 +6,10 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from . import DISPLAY_VERSION
+from . import DISPLAY_VERSION, distribution
 from . import license_store as store
+from .access import is_pro
+from .plans import STANDARD_MODES
 from .export import save_reports
 
 from .i18n import InputError, LANGUAGES, describe, translate
@@ -48,10 +50,18 @@ class Dashboard:
         self.pending: Future[Results] | None = None
         self.saving: Future[None] | None = None
         self.checking: Future[list[Difference]] | None = None
+        self.plan_timer = root.after(60000, self.refresh_plan)
         root.protocol("WM_DELETE_WINDOW", self.close)
         self.draw()
 
+    def refresh_plan(self) -> None:
+        status = store.current()
+        if (status, store.expiration_notice(status, self.lang)) != self.plan_state:
+            self.draw()
+        self.plan_timer = self.root.after(60000, self.refresh_plan)
+
     def close(self) -> None:
+        self.root.after_cancel(self.plan_timer)
         self.worker.shutdown(wait=False, cancel_futures=True)
         self.root.destroy()
 
@@ -63,6 +73,10 @@ class Dashboard:
         self.draw()
 
     def select_mode(self, mode: str) -> None:
+        if mode not in STANDARD_MODES and not is_pro(store.current()):
+            self.draw()
+            self.license_dialog()
+            return
         if mode != self.mode:
             self.mode = mode
             self.files.clear()
@@ -90,6 +104,7 @@ class Dashboard:
         self.run()
 
     def run(self) -> None:
+        self.pending_mode = self.mode
         self.pending = self.worker.submit(calculate, self.mode, self.files.copy())
         self.reset()
         self.root.after(30, self.finish)
@@ -102,13 +117,18 @@ class Dashboard:
             return
         future, self.pending = self.pending, None
         try:
-            self.results = future.result()
+            result = future.result()
+            if self.pending_mode == self.mode:
+                self.results = result
         except (OSError, ValueError) as error:
             self.error = error
         self.draw()
 
     def check_totals(self) -> None:
         if not self.results or self.checking or self.saving:
+            return
+        if not is_pro(store.current()):
+            self.license_dialog()
             return
         path = filedialog.askopenfilename(parent=self.root, title=self.text("control_csv"),
                                           filetypes=[("CSV", "*.csv")])
@@ -148,7 +168,8 @@ class Dashboard:
         panel.pack()
         label(panel, f"ProfitRadar  {DISPLAY_VERSION}", 20, INK, True).pack(anchor="w")
         status = self.text(store.current().key)
-        label(panel, f"{self.text('rc')}  ·  {status}", 14, TEAL, True,
+        channel = self.text("commercial" if distribution() == "commercial" else "local_build")
+        label(panel, f"{channel}  ·  {status}", 14, TEAL, True,
               wraplength=440, justify="left").pack(anchor="w", pady=(4, 12))
         for key in ("getting_started", "check_help", "scope_help", "local_help", "pro_help"):
             label(panel, self.text(key), 14, INK, justify="left",
@@ -166,6 +187,8 @@ class Dashboard:
         status = store.current()
         ttk.Label(panel, text=store.describe_status(status, self.lang),
                   justify="center", wraplength=350).pack(pady=10)
+        ttk.Label(panel, text=store.plans_text(self.lang), wraplength=380,
+                  justify="left").pack(pady=8)
         if status.key == "license_active":
             ttk.Checkbutton(panel, text=self.text("license_brand"),
                             variable=self.branded).pack(pady=8)
@@ -189,6 +212,7 @@ class Dashboard:
                 return
             self.branded.set(False)
             dialog.destroy()
+            self.draw()
             self.license_dialog()
 
         ttk.Button(panel, text=self.text("license_activate"),
@@ -199,6 +223,9 @@ class Dashboard:
 
     def export_report(self, kind: str) -> None:
         if not self.results or self.saving:
+            return
+        if not is_pro(store.current()):
+            self.license_dialog()
             return
         selected = filedialog.asksaveasfilename(
             parent=self.root, defaultextension="." + kind,
@@ -239,6 +266,17 @@ class Dashboard:
             messagebox.showinfo(self.text("saved"), str(path), parent=self.root)
 
     def draw(self) -> None:
+        status = store.current()
+        pro = is_pro(status)
+        notice = store.expiration_notice(status, self.lang)
+        self.plan_state = (status, notice)
+        if not pro:
+            self.branded.set(False)
+            if self.mode not in STANDARD_MODES:
+                self.mode = "standard"
+                self.results = None
+                self.files.clear()
+                self.index = 0
         for widget in self.root.winfo_children():
             if not isinstance(widget, tk.Toplevel):
                 widget.destroy()
@@ -253,7 +291,7 @@ class Dashboard:
         self.languages.pack(side="right")
         ttk.Button(top, text=self.text("help"), command=self.help_dialog).pack(side="right")
         ttk.Button(top, text=self.text("license"), command=self.license_dialog).pack(side="right", padx=8)
-        if self.results and not self.saving and not self.checking:
+        if pro and self.results and not self.saving and not self.checking:
             ttk.Button(top, text=self.text("reconcile"), command=self.check_totals).pack(side="right")
         else:
             label(top, self.text("local"), 13, WHITE).pack(side="right", padx=16)
@@ -261,8 +299,10 @@ class Dashboard:
         panel = tk.Frame(self.root, bg=WHITE, width=315, padx=20, pady=22)
         panel.pack(side="left", fill="y")
         panel.pack_propagate(False)
+        badge = "Pro" if pro else self.text("license_free")
+        label(panel, notice or badge, 14, TEAL, True).pack(anchor="w", pady=(0, 6))
         label(panel, self.text("mode"), 16, bold=True).pack(anchor="w")
-        self.modes = ttk.Combobox(panel, state="readonly", values=[self.text(k) for k in FIELDS])
+        self.modes = ttk.Combobox(panel, state="readonly", values=[self.text(k) if pro or k in STANDARD_MODES else "Pro · " + self.text(k) for k in FIELDS])
         self.modes.set(self.text(self.mode))
         self.modes.bind("<<ComboboxSelected>>", self.change_mode)
         self.modes.pack(fill="x", pady=(8, 12))
@@ -302,7 +342,9 @@ class Dashboard:
             progress.pack(fill="x")
             progress.start()
         elif self.results:
-            for kind, caption in [("xlsx", "Excel"), ("pdf", "PDF")]:
+            if not pro:
+                ttk.Button(title, text="Pro · Excel / PDF", command=self.license_dialog).pack(side="left", padx=5)
+            for kind, caption in ([("xlsx", "Excel"), ("pdf", "PDF")] if pro else []):
                 ttk.Button(title, text=caption, width=6,
                            command=lambda fmt=kind: self.export_report(fmt)).pack(side="left", padx=4)
             self.show_results(body, title, self.results)

@@ -1,6 +1,8 @@
+from .paid import run_paid
 import subprocess
 import sys
 import unittest
+from .paid import active_license
 from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -13,6 +15,7 @@ from profitradar.reports import EXAMPLES, calculate, examples
 
 class ExportTests(unittest.TestCase):
     def setUp(self) -> None:
+        self.enterContext(active_license())
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.folder = Path(directory.name)
@@ -41,7 +44,7 @@ class ExportTests(unittest.TestCase):
         command = [sys.executable, "-m", "profitradar", "examples/orders.csv", "--export-lang", "en",
                    "--xlsx", str(self.folder / "out.xlsx"), "--pdf", str(self.folder / "out.pdf")]
         for extra, expected in [([], 0), ([], 1), (["--overwrite"], 0)]:
-            result = subprocess.run(command + extra, cwd=EXAMPLES.parent, capture_output=True, text=True)
+            result = run_paid(command + extra, cwd=EXAMPLES.parent, capture_output=True, text=True)
             self.assertEqual(result.returncode, expected, result.stderr)
         self.assertTrue((self.folder / "out.pdf").read_bytes().startswith(b"%PDF"))
         book = load_workbook(self.folder / "out.xlsx")

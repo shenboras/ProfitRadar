@@ -8,11 +8,11 @@ import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from profitradar import APP_NAME, BUNDLE_ID, DISPLAY_VERSION, __version__
+from profitradar import APP_NAME, BUNDLE_ID, BUILD_NUMBER, DISPLAY_VERSION, __version__
 from tools.build_mac import CONFIG, DIST, ROOT, assets, sign_local
 
 
-def validate(app: Path) -> None:
+def validate(app: Path, channel: str = "local") -> None:
     from PyInstaller.archive.readers import CArchiveReader
 
     content = app / "Contents"
@@ -20,7 +20,13 @@ def validate(app: Path) -> None:
     plist = plistlib.loads((content / "Info.plist").read_bytes())
     if plist["CFBundleIdentifier"] != BUNDLE_ID or plist["CFBundleShortVersionString"] != __version__:
         raise ValueError("Bundle metadata mismatch")
+    if plist.get("NexvoraChannel") != channel or plist["CFBundleVersion"] != BUILD_NUMBER:
+        raise ValueError("Wrong build number or distribution channel")
     resources = content / "Resources"
+    notices = (resources / "ThirdPartyNotices.txt").read_text()
+    for package in ("openpyxl", "et_xmlfile"):
+        if not any(line.startswith(package + " ") for line in notices.splitlines()):
+            raise ValueError("Missing dependency notice: " + package)
     samples = resources / "examples"
     approved = assets()
     if set(samples.iterdir()) != {samples / p.name for p in approved}:
@@ -44,7 +50,7 @@ def validate(app: Path) -> None:
 
 
 def release() -> None:
-    name = f"{APP_NAME}-{DISPLAY_VERSION}-macOS-arm64"
+    name = f"{APP_NAME}-{DISPLAY_VERSION}-b{BUILD_NUMBER}-local-macOS-arm64"
     destination = DIST / (name + ".zip")
     if destination.exists():
         raise FileExistsError(destination)
@@ -78,7 +84,7 @@ def release() -> None:
             raise ValueError("Archive copy mismatch")
         destination.with_suffix(".sha256").write_text(f"{digest}  {destination.name}\n")
         evidence = {
-            "version": DISPLAY_VERSION, "arch": "arm64", "sha256": digest,
+            "channel": "local", "version": DISPLAY_VERSION, "arch": "arm64", "sha256": digest,
             "signature": "ad-hoc", "notarized": False,
             "issuer_configured": (ROOT / "profitradar" / "issuer.pub").exists(),
             "archive_verified": True, "packaged_self_check": "passed",

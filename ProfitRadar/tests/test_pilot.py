@@ -1,3 +1,4 @@
+from .paid import run_paid
 import json
 import subprocess
 import sys
@@ -14,7 +15,7 @@ class PilotTests(unittest.TestCase):
         self.out = self.folder / "check.json"
 
     def run_pilot(self, *args: str) -> subprocess.CompletedProcess[str]:
-        return subprocess.run([sys.executable, "-m", "profitradar.pilot", *args,
+        return run_paid([sys.executable, "-m", "profitradar.pilot", *args,
                                "--json", str(self.out)], cwd=EXAMPLES.parent, text=True, capture_output=True)
 
     def test_demo(self) -> None:
