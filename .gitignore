@@ -1,0 +1,6 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.supplierguard-*.tmp
+# Generated reports may contain real store data.
+/report*.csv

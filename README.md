@@ -1,0 +1,38 @@
+# Nexvora · SupplierGuard
+
+Müstecep ProfitRadar üzerinde çalışıyor. Sen SupplierGuard’ın geliştirme sorumlususun. İki araç ayrı çalışacak. Hedefimiz e-ticaret ve dropshipping yapan bir satıcının şu sorusunu yanıtlamak.
+
+**Tedarikçi fiyatını değiştirdiğinde hangi ürünlerimin marjı tehlikeye giriyor?**
+
+Bu klasörde geliştirme talimatları, sentetik veriler ve bağımsız kabul kontrolü var. Uygulamayı Codex ile burada yazacaksın. Henüz çalışan bir ürün yok.
+
+## İlk gün
+
+1. ZIP'i bilgisayarına çıkar. Codex'te doğrudan AGENTS.md dosyasını içeren SupplierGuard klasörünü aç. ProfitRadar klasörünü kullanma.
+2. Terminalde aşağıdaki ilk komutla Python sürümünü kontrol et. Python 3.11 veya üzeri kullan. Windows'ta py yoksa python komutunu dene. Python eksikse https://www.python.org/downloads/ adresinden kur.
+3. ILK-MESAJ.txt içeriğini yeni Codex sohbetine yapıştır. Codex'in doğru klasörü ve kapsamı okuduğunu kontrol et. Geliştirme için standart kütüphane yeterli.
+4. Kod hazır olunca aynı klasörde kalan komutları çalıştır. Önce örnek raporu aç, ardından test çıktılarını kontrol et. Git kullanıyorsan ayrı bir özel depo aç. İlk değişiklikten önce bu paketi başlangıç sürümü olarak kaydet.
+
+### Windows PowerShell
+
+~~~powershell
+py -3 --version
+py -3 -m supplierguard --store samples/store.csv --previous samples/previous.csv --current samples/current.csv --output report.csv
+py -3 -m unittest discover -s tests -v
+py -3 tests/acceptance.py
+~~~
+
+### macOS veya Linux
+
+~~~sh
+python3 --version
+python3 -m supplierguard --store samples/store.csv --previous samples/previous.csv --current samples/current.csv --output report.csv
+python3 -m unittest discover -s tests -v
+python3 tests/acceptance.py
+~~~
+
+## Teslim
+
+Beklenen raporda 100 satır var. 80 satır en az bir uyarı taşıyor. İlk ürünün maliyeti 60'tan 66'ya çıkıyor. Kampanya fiyatı 80 olduğundan yeni marj %17,50. İki uyarı da görünmeli. Bu bir sentetik doğrulama seti. Gerçek mağaza pilotu ayrıca yapılacak.
+
+Müstecep'e sürümü, değişen dosyaları, test sayısını, kabul kontrolü çıktısını, sentetik raporu ve açık sorunları gönder. Özel depo kullanıyorsanız commit kimliğini de paylaş. Müşteri verisi, API anahtarı veya parola gönderme. Ortak CSV alanlarını değiştirmeden önce birlikte karar verin.
