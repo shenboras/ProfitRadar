@@ -1,6 +1,6 @@
 # SupplierGuard v0.2 • Hazırlık taslağı
 
-**Durum: taslak, onaylanmadı.** Geçerli kapsam docs/V01.md'dir. Bu belge, docs/EKIP.md'deki 2. adım için toplanacak bilgileri ve ekipçe verilecek kararları listeler. Kararlar verilmeden v0.2 kodu yazılmaz.
+**Durum:** Alan eşleme, geçerlilik tarihi ve eşik önerileri 26 Aralık 2026'da onaylandı. Tarih ve eşikler tamamlandı; geçerli kuralları docs/V02.md'dedir. Alan eşleme için aşağıdaki bilgiler bekleniyor. Tablodaki diğer konular hâlâ öneridir.
 
 ## 1. Satıcıdan istenecek bilgiler
 
@@ -41,7 +41,7 @@ Kaynak: Shopify ve WooCommerce'in resmî belgeleri, 26 Aralık 2026. Shopify ala
 |---|---|---|
 | Alan eşleme | Kullanıcının bir kez hazırladığı açık eşleme dosyası. Eksik, yinelenen veya bilinmeyen sütunda dur | Tahmin yasağı korunur, her ay aynı dosya kullanılır |
 | Dosyada olmayan alanlar | Mağaza, tedarikçi, birim ve para birimi eşleme dosyasında sabit değer olarak verilebilsin. Paket adedi yalnız bütün ürünlerde aynıysa sabit olsun | Yanlış paket adedi marjı doğrudan bozar |
-| Geçerlilik tarihi | Önceki ve güncel liste için tarih zorunlu olsun. Önceki tarih güncelden eski değilse dur | v0.1 dosyaların yer değiştirdiğini anlayamıyor |
+| Geçerlilik tarihi | Eşlemeli kullanımda önceki ve güncel liste için tarih zorunlu olsun. Önceki tarih güncelden eski değilse dur | v0.1 dosyaların yer değiştirdiğini anlayamıyor |
 | Eşikler | Varsayılan %5 ve %20 kalsın, çalıştırırken değiştirilebilsin. Kullanılan değer ekranda gösterilsin | Her satıcının marj hedefi farklı |
 | Virgüllü ondalık ve noktalı virgül | Yalnız eşleme dosyasında açıkça belirtilirse kabul edilsin | 1.250 yazımı iki farklı tutar anlamına gelebilir |
 | Kampanya tarihleri | Pilot satıcı kullanıyorsa ekle, yoksa sonraya bırak | Gereksiz kapsamı önler |

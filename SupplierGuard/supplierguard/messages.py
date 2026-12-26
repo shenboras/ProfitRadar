@@ -9,16 +9,40 @@ STORE_HELP = "mağaza varyantlarını içeren CSV"
 PREVIOUS_HELP = "önceki tedarikçi maliyetlerini içeren CSV"
 CURRENT_HELP = "güncel tedarikçi maliyetlerini içeren CSV"
 OUTPUT_HELP = "yazılacak rapor (varsa başarıda değiştirilir)"
+PREVIOUS_DATE_HELP = "önceki listenin geçerlilik tarihi; --current-date ile birlikte verilir"
+CURRENT_DATE_HELP = "güncel listenin geçerlilik tarihi; önceki tarihten sonra olmalı"
+COST_UP_HELP = "maliyet artışı uyarı eşiği, yüzde (varsayılan {default})"
+LOW_MARGIN_HELP = "düşük marj uyarı eşiği, yüzde (varsayılan {default})"
+DATE_METAVAR = "YYYY-AA-GG"
+PERCENT_METAVAR = "YÜZDE"
 
 SUCCESS = ("Rapor yazıldı: {path}\n"
            "{total} varyant, {warned} varyantta uyarı var.\n"
+           "Uyarı eşikleri: maliyet artışı en az %{cost_up}, ürün brüt marjı %{low_margin} "
+           "altında.\n"
+           "{period}\n"
            "margin_pct = ürün brüt marjı (%). Yalnız ürün maliyetini dikkate alır; kargo, "
            "ödeme komisyonu, reklam, vergi ve iadeler dahil değildir.")
+
+PERIOD = "Maliyet dönemi: önceki {previous}, güncel {current}."
+PERIOD_UNKNOWN = ("Dikkat: Tarih verilmediği için önceki ve güncel dosyanın sırası doğrulanmadı. "
+                  "Kontrol için --previous-date ve --current-date kullanın.")
 
 MESSAGES: dict[ErrorCode, str] = {
     ErrorCode.INVALID_ARGUMENTS:
         "Eksik, hatalı veya bilinmeyen argüman. --store, --previous, --current ve --output "
         "argümanlarının her birini dosya yoluyla verin. Yardım için --help kullanın.",
+    ErrorCode.INVALID_DATE: "Tarih YYYY-AA-GG biçiminde gerçek bir tarih olmalı. Örnek: 2026-01-31.",
+    ErrorCode.INCOMPLETE_DATES: "İki tarih birlikte verilmeli; bu argüman eksik.",
+    ErrorCode.DATE_ORDER:
+        "Önceki listenin tarihi güncel listeninkinden eski olmalı. Dosyalar yer değiştirmiş "
+        "olabilir.",
+    ErrorCode.INVALID_COST_UP_PCT:
+        "Eşik 0.01 ile 999.99 arasında, noktalı ve en fazla iki ondalıklı olmalı. "
+        "Yüzde işareti yazmayın.",
+    ErrorCode.INVALID_LOW_MARGIN_PCT:
+        "Eşik 0 ile 99.99 arasında, noktalı ve en fazla iki ondalıklı olmalı. "
+        "Yüzde işareti yazmayın.",
     ErrorCode.OUTPUT_IS_INPUT: "Rapor yolu bir girdi dosyasını gösteriyor. Başka bir yol seçin.",
     ErrorCode.INPUT_ACCESS: "Girdi dosyası okunamadı. Yolu ve izinleri kontrol edin.",
     ErrorCode.OUTPUT_ACCESS:
@@ -61,7 +85,8 @@ def format_error(error: SupplierGuardError) -> str:
     if error.line is not None:
         location.append(f"satır {error.line}")
     if error.field is not None:
-        location.append(f"alan {error.field}")
+        label = "argüman" if error.field.startswith("--") else "alan"
+        location.append(f"{label} {error.field}")
     text = f"HATA [{error.code}]"
     if location:
         text += " " + ", ".join(location)
