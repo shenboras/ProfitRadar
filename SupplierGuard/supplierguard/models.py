@@ -47,7 +47,9 @@ class FileMapping:
     """Where each field of one input file comes from."""
     columns: dict[str, str]  # field -> source column name
     constants: dict[str, str]  # field -> validated text used for every row
-    skip_empty_rows: bool
+    skip_empty_rows: bool = False
+    delimiter: str = ","
+    decimal_separator: str = "."
 
 
 @dataclass(frozen=True)

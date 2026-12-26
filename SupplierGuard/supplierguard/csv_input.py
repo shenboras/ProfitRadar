@@ -17,18 +17,21 @@ UNIT = "EA"
 
 _IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 _PACK_SIZE = re.compile(r"0*([1-9][0-9]{0,5})")  # 1-999999; leading zeros add nothing
-_AMOUNT = re.compile(r"[0-9]{1,10}(?:\.[0-9]{1,2})?")
+# Only the declared decimal separator is accepted, so "1.250" is never guessed.
+_AMOUNTS = {".": re.compile(r"[0-9]{1,10}(?:\.[0-9]{1,2})?"),
+            ",": re.compile(r"[0-9]{1,10}(?:,[0-9]{1,2})?")}
 
 
 class Record:
     """One raw CSV row that reports precise locations for invalid fields."""
 
     def __init__(self, path: Path, line: int, values: Mapping[str, str],
-                 labels: Mapping[str, str]) -> None:
+                 labels: Mapping[str, str], decimal_separator: str = ".") -> None:
         self.path = path
         self.line = line
         self.values = values
         self.labels = labels  # field -> name the user knows it by, when different
+        self.decimal_separator = decimal_separator
 
     def error(self, code: ErrorCode, field: str) -> SupplierGuardError:
         return SupplierGuardError(code, self.path, self.line, self.labels.get(field, field))
@@ -58,9 +61,12 @@ class Record:
 
     def amount(self, field: str) -> Decimal:
         value = self.values[field]
-        if not _AMOUNT.fullmatch(value) or Decimal(value) == 0:
+        if not _AMOUNTS[self.decimal_separator].fullmatch(value):
             raise self.error(ErrorCode.INVALID_AMOUNT, field)
-        return Decimal(value)
+        amount = Decimal(value.replace(self.decimal_separator, "."))
+        if amount == 0:
+            raise self.error(ErrorCode.INVALID_AMOUNT, field)
+        return amount
 
     def key(self) -> Key:
         return Key(self.identifier("store_id"), self.identifier("supplier_id"),
@@ -145,7 +151,7 @@ def _check_store_and_keys(path: Path, rows: Sequence[SupplierRow]) -> None:
 def _read_records(path: Path, fields: tuple[str, ...],
                   mapping: FileMapping | None) -> tuple[list[Record], int]:
     """Return records keyed by field and the number of explicitly permitted skips."""
-    header, rows = read_rows(path)
+    header, rows = read_rows(path, mapping.delimiter if mapping else ",")
     if mapping is None:
         if tuple(header) != fields:
             raise SupplierGuardError(ErrorCode.INVALID_HEADER, path, 1)
@@ -158,7 +164,8 @@ def _read_records(path: Path, fields: tuple[str, ...],
         if mapping.skip_empty_rows and not any(mapped.values()):
             skipped += 1
         else:
-            records.append(Record(path, line, {**mapping.constants, **mapped}, mapping.columns))
+            records.append(Record(path, line, {**mapping.constants, **mapped}, mapping.columns,
+                                  mapping.decimal_separator))
     if not records:
         raise SupplierGuardError(ErrorCode.NO_DATA_ROWS, path)
     return records, skipped
@@ -172,9 +179,9 @@ def _find_columns(path: Path, header: list[str], columns: Mapping[str, str]) -> 
     return {field: header.index(column) for field, column in columns.items()}
 
 
-def read_rows(path: Path) -> tuple[list[str], Iterator[tuple[int, list[str]]]]:
+def read_rows(path: Path, delimiter: str) -> tuple[list[str], Iterator[tuple[int, list[str]]]]:
     """Return the header and at least one data row, each as wide as the header."""
-    rows = _parse_rows(path, _read_text(path))
+    rows = _parse_rows(path, _read_text(path), delimiter)
     _, header = next(rows, (0, None))
     if header is None:
         raise SupplierGuardError(ErrorCode.EMPTY_FILE, path)
@@ -205,9 +212,9 @@ def _read_text(path: Path) -> str:
         raise SupplierGuardError(ErrorCode.INVALID_ENCODING, path, line) from error
 
 
-def _parse_rows(path: Path, text: str) -> Iterator[tuple[int, list[str]]]:
+def _parse_rows(path: Path, text: str, delimiter: str) -> Iterator[tuple[int, list[str]]]:
     """Yield every physical record, including blank ones, with its first line number."""
-    reader = csv.reader(io.StringIO(text, newline=""), strict=True)
+    reader = csv.reader(io.StringIO(text, newline=""), delimiter=delimiter, strict=True)
     while True:
         line = reader.line_num + 1
         try:

@@ -1,6 +1,6 @@
 # SupplierGuard v0.2 • Hazırlık taslağı
 
-**Durum:** Alan eşleme, geçerlilik tarihi ve eşik önerileri 26 Aralık 2026'da onaylandı. Üçü de tamamlandı; geçerli kuralları docs/V02.md'dedir. Alan eşleme yalnız uydurma Shopify dosyalarıyla denendi. Gerçek dosyayla doğrulamak için aşağıdaki bilgiler bekleniyor. Tablodaki diğer konular hâlâ öneridir.
+**Durum:** Alan eşleme, geçerlilik tarihi ve eşik önerileri 26 Aralık 2026'da onaylandı. Üçü de, sonradan onaylanan çok tedarikçi istisnası ve Türkçe Excel biçimiyle birlikte tamamlandı; geçerli kuralları docs/V02.md'dedir. Alan eşleme yalnız uydurma Shopify dosyalarıyla denendi. Gerçek dosyayla doğrulamak için aşağıdaki bilgiler bekleniyor. Tablodaki diğer konular hâlâ öneridir.
 
 ## 1. Satıcıdan istenecek bilgiler
 

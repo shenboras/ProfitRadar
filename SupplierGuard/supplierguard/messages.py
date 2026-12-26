@@ -58,7 +58,8 @@ MESSAGES: dict[ErrorCode, str] = {
     ErrorCode.OUTPUT_ACCESS:
         "Rapor yazılamadı. Klasörü, izinleri ve dosyanın başka programda açık olmadığını "
         "kontrol edin.",
-    ErrorCode.INVALID_ENCODING: "Dosya geçerli UTF-8 değil.",
+    ErrorCode.INVALID_ENCODING: 
+        "Dosya geçerli UTF-8 değil. Excel'de 'CSV UTF-8' türüyle yeniden kaydedin.",
     ErrorCode.EMPTY_FILE: "Dosya boş.",
     ErrorCode.INVALID_HEADER:
         "Sütun adları veya sırası beklenenden farklı ya da ayırıcı virgül değil.",
@@ -72,7 +73,8 @@ MESSAGES: dict[ErrorCode, str] = {
     ErrorCode.INVALID_PACK_SIZE: "Paket adedi 1 ile 999999 arasında bir tam sayı olmalı.",
     ErrorCode.INVALID_CURRENCY: "Para birimi EUR, USD, TRY veya GBP olmalı.",
     ErrorCode.INVALID_AMOUNT:
-        "Tutar pozitif, noktalı ondalık, en fazla 10 tam ve 2 kesir basamaklı olmalı.",
+        "Tutar pozitif, en fazla 10 tam ve 2 kesir basamaklı olmalı. Ondalık ayırıcı noktadır; "
+        "eşlemede decimal_separator comma ise virgüldür. Binlik ayırıcı ve para simgesi yazmayın.",
     ErrorCode.SALE_ABOVE_REGULAR: "Kampanya fiyatı normal fiyatı aşamaz.",
     ErrorCode.MAPPING_UNKNOWN_FIELD:
         "Eşlemede bilinmeyen dosya veya alan adı. Dosya store ya da supplier olmalı.",
@@ -82,11 +84,15 @@ MESSAGES: dict[ErrorCode, str] = {
     ErrorCode.MAPPING_CONSTANT:
         "Bu alana sabit değer verilemez; dosyadaki bir sütundan okunmalı.",
     ErrorCode.MAPPING_SKIP_OPTION: "value yes veya no olmalı, column boş kalmalı.",
+    ErrorCode.MAPPING_FORMAT_OPTION:
+        "column boş kalmalı. value, delimiter için comma veya semicolon; decimal_separator için "
+        "dot veya comma olmalı.",
     ErrorCode.MAPPING_PRICE_STYLE:
         "Ya regular_price ile sale_price ya da price ile compare_at_price kullanın; "
         "ikisini karıştırmayın.",
     ErrorCode.COLUMN_NOT_FOUND:
-        "Eşlemede yazan sütun bu dosyada yok. Büyük küçük harf ve boşluklar aynı olmalı.",
+        "Eşlemede yazan sütun bu dosyada yok. Büyük küçük harf ve boşluklar aynı olmalı. "
+        "Dosya noktalı virgülle ayrılmışsa eşlemede delimiter değeri semicolon olmalı.",
     ErrorCode.COLUMN_REPEATED: "Eşlemede yazan sütun bu dosyada birden fazla kez var.",
     ErrorCode.COMPARE_BELOW_PRICE:
         "İndirim öncesi fiyat güncel fiyattan düşük. İki sütun ters eşlenmiş olabilir.",
