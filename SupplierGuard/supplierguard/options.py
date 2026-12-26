@@ -5,12 +5,16 @@ from decimal import Decimal
 
 from supplierguard.calculation import DEFAULT_THRESHOLDS, Thresholds
 from supplierguard.errors import ErrorCode, SupplierGuardError
+from supplierguard.report import EXCEL_TR, STANDARD, OutputFormat
 
 PREVIOUS_DATE = "--previous-date"
 CURRENT_DATE = "--current-date"
 COST_UP = "--cost-up-pct"
 LOW_MARGIN = "--low-margin-pct"
 UNLISTED = "--unlisted-output"
+OUTPUT_FORMAT = "--output-format"
+
+_OUTPUT_FORMATS = {"standard": STANDARD, "excel-tr": EXCEL_TR}
 
 _DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 _PERCENT = re.compile(r"[0-9]{1,3}(?:\.[0-9]{1,2})?")
@@ -41,6 +45,14 @@ def parse_thresholds(cost_up: str | None, low_margin: str | None) -> Thresholds:
         if low_margin_pct >= 100:  # costs are positive, so every margin is below 100
             raise SupplierGuardError(ErrorCode.INVALID_LOW_MARGIN_PCT, field=LOW_MARGIN)
     return Thresholds(cost_up_pct, low_margin_pct)
+
+
+def parse_output_format(value: str | None) -> OutputFormat:
+    if value is None:
+        return STANDARD
+    if value not in _OUTPUT_FORMATS:
+        raise SupplierGuardError(ErrorCode.INVALID_OUTPUT_FORMAT, field=OUTPUT_FORMAT)
+    return _OUTPUT_FORMATS[value]
 
 
 def _parse_date(value: str, option: str) -> date:
