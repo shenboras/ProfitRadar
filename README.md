@@ -49,6 +49,8 @@ Sütunların anlamı bir eşleme dosyasında yazılır. Uydurma örnek dosyalar 
 python3 -m supplierguard --store examples/shopify/store_export.csv --previous examples/shopify/supplier_previous.csv --current examples/shopify/supplier_current.csv --mapping examples/shopify/mapping.csv --previous-date 2026-11-01 --current-date 2026-12-01 --output report-shopify.csv
 ~~~
 
+Mağazada başka tedarikçilerin ürünleri de varsa komutun sonuna `--unlisted-output report-unlisted.csv` ekleyin. Tedarikçi listelerinde hiç geçmeyen ürünler rapora alınmaz, bu dosyada listelenir. Örnek mağaza dosyası examples/shopify/store_export_multi_supplier.csv.
+
 Kendi dosyanız için mapping.csv dosyasını kopyalayıp sütun adlarını ve sabit değerleri değiştirin.
 
 ## Teslim

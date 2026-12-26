@@ -10,6 +10,7 @@ PREVIOUS_DATE = "--previous-date"
 CURRENT_DATE = "--current-date"
 COST_UP = "--cost-up-pct"
 LOW_MARGIN = "--low-margin-pct"
+UNLISTED = "--unlisted-output"
 
 _DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 _PERCENT = re.compile(r"[0-9]{1,3}(?:\.[0-9]{1,2})?")

@@ -12,8 +12,9 @@ from supplierguard.calculation import DEFAULT_THRESHOLDS, ReportRow, Thresholds,
 from supplierguard.csv_input import read_costs, read_store
 from supplierguard.errors import ErrorCode, SupplierGuardError
 from supplierguard.mapping import load_mapping
-from supplierguard.matching import match_tables
-from supplierguard.report import ensure_output_is_not_input, render_report, write_atomic
+from supplierguard.matching import match_tables, split_unlisted
+from supplierguard.report import (
+    ensure_output_is_not_input, ensure_outputs_differ, render_report, render_unlisted, write_files)
 
 EXIT_OK = 0
 EXIT_FAILURE = 1
@@ -56,16 +57,30 @@ def _run(arguments: argparse.Namespace) -> None:
     if arguments.mapping is not None:
         inputs.append(arguments.mapping)
     ensure_output_is_not_input(arguments.output, inputs)
+    if arguments.unlisted_output is not None:
+        if arguments.mapping is None:
+            raise SupplierGuardError(ErrorCode.UNLISTED_NEEDS_MAPPING, field=options.UNLISTED)
+        ensure_output_is_not_input(arguments.unlisted_output, inputs)
+        ensure_outputs_differ(arguments.output, arguments.unlisted_output)
     mapping = None if arguments.mapping is None else load_mapping(arguments.mapping)
     supplier_mapping = mapping.supplier if mapping else None
     store = read_store(arguments.store, mapping.store if mapping else None)
-    matched = match_tables(store, read_costs(arguments.previous, supplier_mapping),
-                           read_costs(arguments.current, supplier_mapping))
-    rows = [calculate_row(variant, thresholds) for variant in matched]
-    write_atomic(arguments.output, render_report(rows))
+    previous = read_costs(arguments.previous, supplier_mapping)
+    current = read_costs(arguments.current, supplier_mapping)
+    outputs = []
+    unlisted = ()
+    if arguments.unlisted_output is not None:
+        store, unlisted = split_unlisted(store, previous, current)
+        outputs.append((arguments.unlisted_output, render_unlisted(unlisted)))
+    rows = [calculate_row(variant, thresholds)
+            for variant in match_tables(store, previous, current)]
+    outputs.append((arguments.output, render_report(rows)))
+    write_files(outputs)
     _print_summary(arguments.output, rows, thresholds, period)
     if store.skipped_rows:
         print(messages.SKIPPED.format(count=store.skipped_rows))
+    if arguments.unlisted_output is not None:
+        print(messages.UNLISTED.format(count=len(unlisted), path=arguments.unlisted_output))
 
 
 def _print_summary(output: Path, rows: Sequence[ReportRow], thresholds: Thresholds,
@@ -87,6 +102,7 @@ def _build_parser() -> argparse.ArgumentParser:
                        ("--current", messages.CURRENT_HELP), ("--output", messages.OUTPUT_HELP)):
         group.add_argument(name, type=Path, required=True, metavar="CSV", help=text)
     group.add_argument("--mapping", type=Path, metavar="CSV", help=messages.MAPPING_HELP)
+    group.add_argument(options.UNLISTED, type=Path, metavar="CSV", help=messages.UNLISTED_HELP)
     # Plain strings here: options.py reports precise, stable error codes.
     group.add_argument(options.PREVIOUS_DATE, metavar=messages.DATE_METAVAR,
                        help=messages.PREVIOUS_DATE_HELP)

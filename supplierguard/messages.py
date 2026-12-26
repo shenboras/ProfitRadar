@@ -14,6 +14,8 @@ CURRENT_DATE_HELP = "güncel listenin geçerlilik tarihi; önceki tarihten sonra
 COST_UP_HELP = "maliyet artışı uyarı eşiği, yüzde (varsayılan {default})"
 LOW_MARGIN_HELP = "düşük marj uyarı eşiği, yüzde (varsayılan {default})"
 MAPPING_HELP = "sütun eşleme dosyası; verilirse üç girdi de buna göre okunur"
+UNLISTED_HELP = ("iki tedarikçi dosyasında da olmayan mağaza varyantlarını rapor dışında bırakır ve bu "
+                 "dosyada listeler; yalnız --mapping ile")
 DATE_METAVAR = "YYYY-AA-GG"
 PERCENT_METAVAR = "YÜZDE"
 
@@ -27,6 +29,8 @@ SUCCESS = ("Rapor yazıldı: {path}\n"
 
 SKIPPED = ("Mağaza dosyasında eşlenen bütün sütunları boş olan {count} satır, eşleme dosyasındaki "
            "izinle atlandı.")
+UNLISTED = ("İki tedarikçi dosyasında da olmadığı için rapora alınmayan varyant sayısı: {count}. "
+            "Liste: {path}")
 PERIOD = "Maliyet dönemi: önceki {previous}, güncel {current}."
 PERIOD_UNKNOWN = ("Dikkat: Tarih verilmediği için önceki ve güncel dosyanın sırası doğrulanmadı. "
                   "Kontrol için --previous-date ve --current-date kullanın.")
@@ -48,6 +52,8 @@ MESSAGES: dict[ErrorCode, str] = {
         "Eşik 0 ile 99.99 arasında, noktalı ve en fazla iki ondalıklı olmalı. "
         "Yüzde işareti yazmayın.",
     ErrorCode.OUTPUT_IS_INPUT: "Rapor yolu bir girdi dosyasını gösteriyor. Başka bir yol seçin.",
+    ErrorCode.OUTPUTS_ARE_SAME: "Rapor ile dışarıda kalanlar listesi ayrı dosyalar olmalı.",
+    ErrorCode.UNLISTED_NEEDS_MAPPING: "Bu argüman yalnız --mapping ile birlikte kullanılabilir.",
     ErrorCode.INPUT_ACCESS: "Girdi dosyası okunamadı. Yolu ve izinleri kontrol edin.",
     ErrorCode.OUTPUT_ACCESS:
         "Rapor yazılamadı. Klasörü, izinleri ve dosyanın başka programda açık olmadığını "
