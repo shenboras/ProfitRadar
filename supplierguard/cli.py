@@ -11,6 +11,7 @@ from supplierguard import messages, options
 from supplierguard.calculation import DEFAULT_THRESHOLDS, ReportRow, Thresholds, calculate_row
 from supplierguard.csv_input import read_costs, read_store
 from supplierguard.errors import ErrorCode, SupplierGuardError
+from supplierguard.mapping import load_mapping
 from supplierguard.matching import match_tables
 from supplierguard.report import ensure_output_is_not_input, render_report, write_atomic
 
@@ -48,15 +49,23 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 def _run(arguments: argparse.Namespace) -> None:
-    period = options.parse_period(arguments.previous_date, arguments.current_date)
+    period = options.parse_period(arguments.previous_date, arguments.current_date,
+                                  required=arguments.mapping is not None)
     thresholds = options.parse_thresholds(arguments.cost_up_pct, arguments.low_margin_pct)
-    ensure_output_is_not_input(arguments.output,
-                               (arguments.store, arguments.previous, arguments.current))
-    matched = match_tables(read_store(arguments.store), read_costs(arguments.previous),
-                           read_costs(arguments.current))
+    inputs = [arguments.store, arguments.previous, arguments.current]
+    if arguments.mapping is not None:
+        inputs.append(arguments.mapping)
+    ensure_output_is_not_input(arguments.output, inputs)
+    mapping = None if arguments.mapping is None else load_mapping(arguments.mapping)
+    supplier_mapping = mapping.supplier if mapping else None
+    store = read_store(arguments.store, mapping.store if mapping else None)
+    matched = match_tables(store, read_costs(arguments.previous, supplier_mapping),
+                           read_costs(arguments.current, supplier_mapping))
     rows = [calculate_row(variant, thresholds) for variant in matched]
     write_atomic(arguments.output, render_report(rows))
     _print_summary(arguments.output, rows, thresholds, period)
+    if store.skipped_rows:
+        print(messages.SKIPPED.format(count=store.skipped_rows))
 
 
 def _print_summary(output: Path, rows: Sequence[ReportRow], thresholds: Thresholds,
@@ -77,6 +86,7 @@ def _build_parser() -> argparse.ArgumentParser:
     for name, text in (("--store", messages.STORE_HELP), ("--previous", messages.PREVIOUS_HELP),
                        ("--current", messages.CURRENT_HELP), ("--output", messages.OUTPUT_HELP)):
         group.add_argument(name, type=Path, required=True, metavar="CSV", help=text)
+    group.add_argument("--mapping", type=Path, metavar="CSV", help=messages.MAPPING_HELP)
     # Plain strings here: options.py reports precise, stable error codes.
     group.add_argument(options.PREVIOUS_DATE, metavar=messages.DATE_METAVAR,
                        help=messages.PREVIOUS_DATE_HELP)

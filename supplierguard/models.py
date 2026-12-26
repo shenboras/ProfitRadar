@@ -39,3 +39,18 @@ Row = TypeVar("Row", bound=SupplierRow, covariant=True)
 class Table(Generic[Row]):
     path: Path
     rows: tuple[Row, ...]
+    skipped_rows: int = 0
+
+
+@dataclass(frozen=True)
+class FileMapping:
+    """Where each field of one input file comes from."""
+    columns: dict[str, str]  # field -> source column name
+    constants: dict[str, str]  # field -> validated text used for every row
+    skip_empty_rows: bool
+
+
+@dataclass(frozen=True)
+class ColumnMapping:
+    store: FileMapping
+    supplier: FileMapping

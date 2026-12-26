@@ -13,6 +13,7 @@ PREVIOUS_DATE_HELP = "önceki listenin geçerlilik tarihi; --current-date ile bi
 CURRENT_DATE_HELP = "güncel listenin geçerlilik tarihi; önceki tarihten sonra olmalı"
 COST_UP_HELP = "maliyet artışı uyarı eşiği, yüzde (varsayılan {default})"
 LOW_MARGIN_HELP = "düşük marj uyarı eşiği, yüzde (varsayılan {default})"
+MAPPING_HELP = "sütun eşleme dosyası; verilirse üç girdi de buna göre okunur"
 DATE_METAVAR = "YYYY-AA-GG"
 PERCENT_METAVAR = "YÜZDE"
 
@@ -24,6 +25,8 @@ SUCCESS = ("Rapor yazıldı: {path}\n"
            "margin_pct = ürün brüt marjı (%). Yalnız ürün maliyetini dikkate alır; kargo, "
            "ödeme komisyonu, reklam, vergi ve iadeler dahil değildir.")
 
+SKIPPED = ("Mağaza dosyasında eşlenen bütün sütunları boş olan {count} satır, eşleme dosyasındaki "
+           "izinle atlandı.")
 PERIOD = "Maliyet dönemi: önceki {previous}, güncel {current}."
 PERIOD_UNKNOWN = ("Dikkat: Tarih verilmediği için önceki ve güncel dosyanın sırası doğrulanmadı. "
                   "Kontrol için --previous-date ve --current-date kullanın.")
@@ -33,7 +36,8 @@ MESSAGES: dict[ErrorCode, str] = {
         "Eksik, hatalı veya bilinmeyen argüman. --store, --previous, --current ve --output "
         "argümanlarının her birini dosya yoluyla verin. Yardım için --help kullanın.",
     ErrorCode.INVALID_DATE: "Tarih YYYY-AA-GG biçiminde gerçek bir tarih olmalı. Örnek: 2026-01-31.",
-    ErrorCode.INCOMPLETE_DATES: "İki tarih birlikte verilmeli; bu argüman eksik.",
+    ErrorCode.INCOMPLETE_DATES: 
+        "Bu argüman eksik. İki tarih birlikte verilmeli; --mapping kullanılırken ikisi de zorunlu.",
     ErrorCode.DATE_ORDER:
         "Önceki listenin tarihi güncel listeninkinden eski olmalı. Dosyalar yer değiştirmiş "
         "olabilir.",
@@ -64,6 +68,22 @@ MESSAGES: dict[ErrorCode, str] = {
     ErrorCode.INVALID_AMOUNT:
         "Tutar pozitif, noktalı ondalık, en fazla 10 tam ve 2 kesir basamaklı olmalı.",
     ErrorCode.SALE_ABOVE_REGULAR: "Kampanya fiyatı normal fiyatı aşamaz.",
+    ErrorCode.MAPPING_UNKNOWN_FIELD:
+        "Eşlemede bilinmeyen dosya veya alan adı. Dosya store ya da supplier olmalı.",
+    ErrorCode.MAPPING_DUPLICATE_FIELD: "Aynı alan eşlemede birden fazla kez tanımlanmış.",
+    ErrorCode.MAPPING_MISSING_FIELD: "Zorunlu alan eşlemede tanımlanmamış.",
+    ErrorCode.MAPPING_SOURCE: "column veya value sütunlarından yalnız biri dolu olmalı.",
+    ErrorCode.MAPPING_CONSTANT:
+        "Bu alana sabit değer verilemez; dosyadaki bir sütundan okunmalı.",
+    ErrorCode.MAPPING_SKIP_OPTION: "value yes veya no olmalı, column boş kalmalı.",
+    ErrorCode.MAPPING_PRICE_STYLE:
+        "Ya regular_price ile sale_price ya da price ile compare_at_price kullanın; "
+        "ikisini karıştırmayın.",
+    ErrorCode.COLUMN_NOT_FOUND:
+        "Eşlemede yazan sütun bu dosyada yok. Büyük küçük harf ve boşluklar aynı olmalı.",
+    ErrorCode.COLUMN_REPEATED: "Eşlemede yazan sütun bu dosyada birden fazla kez var.",
+    ErrorCode.COMPARE_BELOW_PRICE:
+        "İndirim öncesi fiyat güncel fiyattan düşük. İki sütun ters eşlenmiş olabilir.",
     ErrorCode.MIXED_STORES: "Dosya birden fazla mağaza içeriyor.",
     ErrorCode.DUPLICATE_KEY: "Mağaza, tedarikçi ve tedarikçi SKU anahtarı yineleniyor.",
     ErrorCode.DUPLICATE_VARIANT: "Varyant kimliği yineleniyor.",
