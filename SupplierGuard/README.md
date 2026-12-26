@@ -41,6 +41,16 @@ Aynı komutun sonuna eklenir. Kurallar docs/V02.md dosyasında.
 
 Tarihler dosyaların yer değiştirmesini yakalar. Eşik verilmezse %5 ve %20 kullanılır.
 
+### Shopify dosyasıyla kullanım (v0.2)
+
+Sütunların anlamı bir eşleme dosyasında yazılır. Uydurma örnek dosyalar examples/shopify klasöründe. Tek satır olarak çalıştırın; Windows'ta python3 yerine py -3 yazın.
+
+~~~sh
+python3 -m supplierguard --store examples/shopify/store_export.csv --previous examples/shopify/supplier_previous.csv --current examples/shopify/supplier_current.csv --mapping examples/shopify/mapping.csv --previous-date 2026-11-01 --current-date 2026-12-01 --output report-shopify.csv
+~~~
+
+Kendi dosyanız için mapping.csv dosyasını kopyalayıp sütun adlarını ve sabit değerleri değiştirin.
+
 ## Teslim
 
 Beklenen raporda 100 satır var. 80 satır en az bir uyarı taşıyor. İlk ürünün maliyeti 60'tan 66'ya çıkıyor. Kampanya fiyatı 80 olduğundan yeni marj %17,50. İki uyarı da görünmeli. Bu bir sentetik doğrulama seti. Gerçek mağaza pilotu ayrıca yapılacak.

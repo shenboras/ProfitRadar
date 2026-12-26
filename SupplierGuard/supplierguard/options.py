@@ -15,9 +15,10 @@ _DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 _PERCENT = re.compile(r"[0-9]{1,3}(?:\.[0-9]{1,2})?")
 
 
-def parse_period(previous: str | None, current: str | None) -> tuple[date, date] | None:
-    """Return both effective dates in order, or None when neither is given."""
-    if previous is None and current is None:
+def parse_period(previous: str | None, current: str | None,
+                 required: bool = False) -> tuple[date, date] | None:
+    """Return both effective dates in order, or None when neither is given nor required."""
+    if previous is None and current is None and not required:
         return None
     if previous is None or current is None:
         missing = PREVIOUS_DATE if previous is None else CURRENT_DATE

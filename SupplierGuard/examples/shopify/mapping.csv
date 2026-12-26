@@ -1,0 +1,18 @@
+file,field,column,value
+store,store_id,,ORNEK-MAGAZA
+store,supplier_id,,TEDARIKCI-1
+store,supplier_sku,Variant SKU,
+store,unit,,EA
+store,pack_size,,1
+store,currency,,TRY
+store,variant_id,Variant SKU,
+store,price,Variant Price,
+store,compare_at_price,Variant Compare At Price,
+store,skip_empty_rows,,yes
+supplier,store_id,,ORNEK-MAGAZA
+supplier,supplier_id,,TEDARIKCI-1
+supplier,supplier_sku,Stok Kodu,
+supplier,unit,,EA
+supplier,pack_size,,1
+supplier,currency,,TRY
+supplier,cost,Birim Fiyat,

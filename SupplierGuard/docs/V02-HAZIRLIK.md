@@ -1,6 +1,6 @@
 # SupplierGuard v0.2 • Hazırlık taslağı
 
-**Durum:** Alan eşleme, geçerlilik tarihi ve eşik önerileri 26 Aralık 2026'da onaylandı. Tarih ve eşikler tamamlandı; geçerli kuralları docs/V02.md'dedir. Alan eşleme için aşağıdaki bilgiler bekleniyor. Tablodaki diğer konular hâlâ öneridir.
+**Durum:** Alan eşleme, geçerlilik tarihi ve eşik önerileri 26 Aralık 2026'da onaylandı. Üçü de tamamlandı; geçerli kuralları docs/V02.md'dedir. Alan eşleme yalnız uydurma Shopify dosyalarıyla denendi. Gerçek dosyayla doğrulamak için aşağıdaki bilgiler bekleniyor. Tablodaki diğer konular hâlâ öneridir.
 
 ## 1. Satıcıdan istenecek bilgiler
 
@@ -22,7 +22,7 @@ Yalnız sütun adları ve aşağıdaki yanıtlar yeterli. Ürün adı, gerçek f
 
 ## 2. Bilinen mağaza alanlarıyla ilk karşılaştırma
 
-Kaynak: Shopify ve WooCommerce'in resmî belgeleri, 26 Aralık 2026. Shopify alanları arama özetinden alındı; sayfanın kendisi okunamadı. Gerçek dosya başlıkları gelince ikisi de yeniden doğrulanmalı.
+Kaynak: Shopify ve WooCommerce'in resmî belgeleri, 26 Aralık 2026. Shopify alan anlamları arama özetinden alındı; sayfanın kendisi okunamadı. Sütun adları ve ek görsel satırları Shopify'ın yayımladığı örnek dosyalarda görüldü. Orada sütunlar Variant SKU, Variant Price ve Variant Compare At Price adını taşıyor; güncel dışa aktarımda farklı olabilir. Gerçek dosya başlıkları gelince ikisi de yeniden doğrulanmalı.
 
 | v0.1 alanı | Shopify | WooCommerce | Açık nokta |
 |---|---|---|---|
@@ -61,4 +61,5 @@ Arayüz, ek diller, ağ bağlantısı, mağazaya yazma ve otomatik fiyat değiş
 ## Kaynaklar
 
 - https://help.shopify.com/en/manual/products/import-export/using-csv
+- https://github.com/shopifypartners/product-csvs
 - https://woocommerce.com/document/product-csv-importer-exporter/
