@@ -3,6 +3,7 @@ import argparse
 import io
 import sys
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import NoReturn
@@ -37,7 +38,8 @@ class _Parser(argparse.ArgumentParser):
 def main(argv: Sequence[str] | None = None) -> int:
     _tolerate_legacy_consoles()
     try:
-        _run(_build_parser().parse_args(argv))
+        request = options.ReportRequest(**vars(_build_parser().parse_args(argv)))
+        _print_summary(request, create_report(request))
         return EXIT_OK
     except SupplierGuardError as caught:
         error = caught
@@ -49,49 +51,63 @@ def main(argv: Sequence[str] | None = None) -> int:
     return EXIT_FAILURE if error.code in _FAILURE_CODES else EXIT_INVALID
 
 
-def _run(arguments: argparse.Namespace) -> None:
-    period = options.parse_period(arguments.previous_date, arguments.current_date,
-                                  required=arguments.mapping is not None)
-    thresholds = options.parse_thresholds(arguments.cost_up_pct, arguments.low_margin_pct)
-    style = options.parse_output_format(arguments.output_format)
-    inputs = [arguments.store, arguments.previous, arguments.current]
-    if arguments.mapping is not None:
-        inputs.append(arguments.mapping)
-    ensure_output_is_not_input(arguments.output, inputs)
-    if arguments.unlisted_output is not None:
-        if arguments.mapping is None:
+@dataclass(frozen=True)
+class ReportOutcome:
+    rows: tuple[ReportRow, ...]
+    thresholds: Thresholds
+    period: tuple[date, date] | None
+    skipped_rows: int
+    unlisted_count: int
+
+    @property
+    def warned(self) -> int:
+        return sum(row.status != "OK" for row in self.rows)
+
+
+def create_report(request: options.ReportRequest) -> ReportOutcome:
+    """Validate, match, calculate and write; the window and the command line share this."""
+    period = options.parse_period(request.previous_date, request.current_date,
+                                  required=request.mapping is not None)
+    thresholds = options.parse_thresholds(request.cost_up_pct, request.low_margin_pct)
+    style = options.parse_output_format(request.output_format)
+    inputs = [request.store, request.previous, request.current]
+    if request.mapping is not None:
+        inputs.append(request.mapping)
+    ensure_output_is_not_input(request.output, inputs)
+    if request.unlisted_output is not None:
+        if request.mapping is None:
             raise SupplierGuardError(ErrorCode.UNLISTED_NEEDS_MAPPING, field=options.UNLISTED)
-        ensure_output_is_not_input(arguments.unlisted_output, inputs)
-        ensure_outputs_differ(arguments.output, arguments.unlisted_output)
-    mapping = None if arguments.mapping is None else load_mapping(arguments.mapping)
+        ensure_output_is_not_input(request.unlisted_output, inputs)
+        ensure_outputs_differ(request.output, request.unlisted_output)
+    mapping = None if request.mapping is None else load_mapping(request.mapping)
     supplier_mapping = mapping.supplier if mapping else None
-    store = read_store(arguments.store, mapping.store if mapping else None)
-    previous = read_costs(arguments.previous, supplier_mapping)
-    current = read_costs(arguments.current, supplier_mapping)
+    store = read_store(request.store, mapping.store if mapping else None)
+    previous = read_costs(request.previous, supplier_mapping)
+    current = read_costs(request.current, supplier_mapping)
     outputs = []
     unlisted = ()
-    if arguments.unlisted_output is not None:
+    if request.unlisted_output is not None:
         store, unlisted = split_unlisted(store, previous, current)
-        outputs.append((arguments.unlisted_output, render_unlisted(unlisted, style)))
-    rows = [calculate_row(variant, thresholds)
-            for variant in match_tables(store, previous, current)]
-    outputs.append((arguments.output, render_report(rows, style)))
+        outputs.append((request.unlisted_output, render_unlisted(unlisted, style)))
+    rows = sorted((calculate_row(variant, thresholds)
+                   for variant in match_tables(store, previous, current)),
+                  key=lambda row: row.variant_id)
+    outputs.append((request.output, render_report(rows, style)))
     write_files(outputs)
-    _print_summary(arguments.output, rows, thresholds, period)
-    if store.skipped_rows:
-        print(messages.SKIPPED.format(count=store.skipped_rows))
-    if arguments.unlisted_output is not None:
-        print(messages.UNLISTED.format(count=len(unlisted), path=arguments.unlisted_output))
+    return ReportOutcome(tuple(rows), thresholds, period, store.skipped_rows, len(unlisted))
 
 
-def _print_summary(output: Path, rows: Sequence[ReportRow], thresholds: Thresholds,
-                   period: tuple[date, date] | None) -> None:
-    warned = sum(row.status != "OK" for row in rows)
-    period_text = (messages.PERIOD_UNKNOWN if period is None else
-                   messages.PERIOD.format(previous=period[0], current=period[1]))
+def _print_summary(request: options.ReportRequest, outcome: ReportOutcome) -> None:
+    period_text = (messages.PERIOD_UNKNOWN if outcome.period is None else
+                   messages.PERIOD.format(previous=outcome.period[0], current=outcome.period[1]))
     print(messages.SUCCESS.format(
-        path=output, total=len(rows), warned=warned, cost_up=thresholds.cost_up_pct,
-        low_margin=thresholds.low_margin_pct, period=period_text))
+        path=request.output, total=len(outcome.rows), warned=outcome.warned,
+        cost_up=outcome.thresholds.cost_up_pct, low_margin=outcome.thresholds.low_margin_pct,
+        period=period_text))
+    if outcome.skipped_rows:
+        print(messages.SKIPPED.format(count=outcome.skipped_rows))
+    if request.unlisted_output is not None:
+        print(messages.UNLISTED.format(count=outcome.unlisted_count, path=request.unlisted_output))
 
 
 def _build_parser() -> argparse.ArgumentParser:

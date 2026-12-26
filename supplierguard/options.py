@@ -1,7 +1,9 @@
-"""Validation of optional effective dates and warning thresholds."""
+"""The report request and validation of its optional text values."""
 import re
+from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
+from pathlib import Path
 
 from supplierguard.calculation import DEFAULT_THRESHOLDS, Thresholds
 from supplierguard.errors import ErrorCode, SupplierGuardError
@@ -18,6 +20,22 @@ _OUTPUT_FORMATS = {"standard": STANDARD, "excel-tr": EXCEL_TR}
 
 _DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 _PERCENT = re.compile(r"[0-9]{1,3}(?:\.[0-9]{1,2})?")
+
+
+@dataclass(frozen=True)
+class ReportRequest:
+    """Everything one run needs. Text values are still unvalidated."""
+    store: Path
+    previous: Path
+    current: Path
+    output: Path
+    mapping: Path | None = None
+    unlisted_output: Path | None = None
+    output_format: str | None = None
+    previous_date: str | None = None
+    current_date: str | None = None
+    cost_up_pct: str | None = None
+    low_margin_pct: str | None = None
 
 
 def parse_period(previous: str | None, current: str | None,

@@ -30,6 +30,50 @@ SUCCESS = ("Rapor yazıldı: {path}\n"
            "margin_pct = ürün brüt marjı (%). Yalnız ürün maliyetini dikkate alır; kargo, "
            "ödeme komisyonu, reklam, vergi ve iadeler dahil değildir.")
 
+# Window texts
+WINDOW_TITLE = "SupplierGuard"
+FORM_INTRO = "Dosyaları seçin ve Rapor oluştur düğmesine basın. Dosyalarınız değiştirilmez."
+FORM_LABELS = {
+    "store": "Mağaza ürünleri",
+    "previous": "Önceki tedarikçi listesi",
+    "current": "Güncel tedarikçi listesi",
+    "mapping": "Sütun eşleme dosyası",
+    "previous_date": "Önceki listenin tarihi",
+    "current_date": "Güncel listenin tarihi",
+    "cost_up": "Maliyet artışı uyarısı, en az %",
+    "low_margin": "Düşük marj uyarısı, altında %",
+    "excel": "Raporu Türkçe Excel'e uygun kaydet",
+    "other_suppliers": "Mağazada başka tedarikçilerin ürünleri de var; onları ayrı dosyada listele",
+}
+DATE_COLUMN = "Geçerlilik tarihi (GG.AA.YYYY)"
+CHOOSE_BUTTON = "Seç…"
+CREATE_BUTTON = "Rapor oluştur"
+SAVE_TITLE = "Raporu kaydet"
+DEFAULT_REPORT_NAME = "rapor.csv"
+CSV_FILES = "CSV dosyaları"
+ALL_FILES = "Tüm dosyalar"
+CONFIRM_OVERWRITE = "{name} zaten var. Üzerine yazılsın mı?"
+TABLE_HEADINGS = ("Ürün kodu", "Satış fiyatı", "Eski maliyet", "Yeni maliyet", "Değişim", "Marj",
+                  "Uyarı")
+STATUS_LABELS = {
+    "OK": "Yok",
+    "COST_UP": "Maliyet arttı",
+    "LOW_MARGIN": "Marj düşük",
+    "COST_UP|LOW_MARGIN": "Maliyet arttı, marj düşük",
+}
+FORM_MISSING_FILES = "Şu dosyaları seçin: {names}."
+FORM_NEEDS_MAPPING = "Başka tedarikçilerin ürünlerini ayırmak için şunu da seçin: {name}."
+FORM_INVALID_DATE = "{name} GG.AA.YYYY biçiminde gerçek bir tarih olmalı. Örnek: 31.01.2026."
+FORM_INVALID_PERCENT = {
+    "cost_up": "{name}: 0,01 ile 999,99 arasında, en fazla iki ondalıklı bir sayı yazın.",
+    "low_margin": "{name}: 0 ile 99,99 arasında, en fazla iki ondalıklı bir sayı yazın.",
+}
+FORM_SUCCESS = "{total} varyant, {warned} varyantta uyarı var. Rapor kaydedildi: {path}"
+FORM_PERIOD_UNKNOWN = ("Dikkat: Tarih yazılmadığı için önceki ve güncel listenin sırası "
+                       "doğrulanmadı.")
+MARGIN_NOTE = ("Marj, ürün brüt marjıdır. Kargo, ödeme komisyonu, reklam, vergi ve iadeler dahil "
+               "değildir.")
+
 SKIPPED = ("Mağaza dosyasında eşlenen bütün sütunları boş olan {count} satır, eşleme dosyasındaki "
            "izinle atlandı.")
 UNLISTED = ("İki tedarikçi dosyasında da olmadığı için rapora alınmayan varyant sayısı: {count}. "

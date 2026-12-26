@@ -15,7 +15,18 @@ Bu belge ekip içindir. Satıcıya gönderilecek metin ayrı bir belgede: https:
 
 ## Uydurma veriyle gösterim
 
-SupplierGuard klasöründe tek satır olarak çalıştırın. Windows'ta python3 yerine py -3 yazın.
+En kolayı pencere: README'deki gibi açın ve examples/shopify klasöründen şu dosyaları seçin.
+
+| Alan | Dosya | Tarih |
+|---|---|---|
+| Mağaza ürünleri | store_export_multi_supplier.csv | |
+| Önceki tedarikçi listesi | supplier_previous_excel.csv | 01.11.2026 |
+| Güncel tedarikçi listesi | supplier_current_excel.csv | 01.12.2026 |
+| Sütun eşleme dosyası | mapping_excel.csv | |
+
+"Mağazada başka tedarikçilerin ürünleri de var" kutusunu işaretleyin. Aşağıdaki 1-3. adımlardaki dosya adları, kaydederken seçtiğiniz ada göre değişir.
+
+Komutla göstermek isterseniz SupplierGuard klasöründe tek satır olarak çalıştırın. Windows'ta python3 yerine py -3 yazın.
 
 ~~~sh
 python3 -m supplierguard --store examples/shopify/store_export_multi_supplier.csv --previous examples/shopify/supplier_previous_excel.csv --current examples/shopify/supplier_current_excel.csv --mapping examples/shopify/mapping_excel.csv --previous-date 2026-11-01 --current-date 2026-12-01 --unlisted-output report-unlisted.csv --output-format excel-tr --output report-demo.csv
