@@ -7,7 +7,7 @@ from pathlib import Path
 __version__ = "1.0.0"
 APP_NAME = "ProfitRadar"
 BUNDLE_ID = "com.nexvora.profitradar"
-BUILD_NUMBER = "3"
+BUILD_NUMBER = "4"
 DISPLAY_VERSION = __version__
 
 

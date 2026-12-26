@@ -16,12 +16,15 @@ class DesktopTest(unittest.TestCase):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.base = Path(folder.name)
+        self.assertEqual(self.panel.folder, Path.home() / "Nexvora Backups")
+        self.panel.folder = self.base / "snapshots"
+        self.create = self.enterContext(patch("license_manager.backups.create", return_value=self.base / "demo.dmg"))
         self.target = self.enterContext(patch("license_manager.gui.destination"))
         self.target.return_value = self.base / "key.pem"
         self.ask = self.enterContext(patch("license_manager.gui.messagebox.askyesno"))
         self.enterContext(patch("license_manager.gui.messagebox.showinfo"))
         with patch("license_manager.gui.simpledialog.askstring",
-                   side_effect=["test-only-password"] * 2 + ["C1", "Shop"]):
+                   side_effect=["test-only-password"] * 2 + ["temporary-backup-pass"] * 2 + ["C1", "Shop"]):
             self.panel.open(True)
             self.panel.register()
         root.update()
@@ -54,3 +57,19 @@ class DesktopTest(unittest.TestCase):
         panel.lock()
         self.assertIsNone(panel.workspace)
         self.assertFalse(panel.rows)
+
+    def test_automatic_and_retry(self):
+        self.assertEqual(self.create.call_count, 1)
+        self.create.side_effect = OSError("full")
+        self.ask.return_value = True
+        with patch("license_manager.gui.messagebox.showwarning") as warning:
+            self.panel.issue()
+            warning.assert_called_once()
+        self.assertTrue(self.target.return_value.exists())
+        self.assertEqual(len(self.panel.rows), 1)
+        self.create.side_effect = None
+        self.panel.backup()
+        self.assertEqual(self.create.call_count, 3)
+        self.panel.lock()
+        self.assertIsNone(self.panel.backup_password)
+        self.panel.history()

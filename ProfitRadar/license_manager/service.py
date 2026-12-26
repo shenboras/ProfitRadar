@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Iterator
 
 from profitradar.licensing import License, verify
-from tools.issuer import unlock
+from tools.issuer import unlock_bytes
 from tools.sales import ensure_sales, generate, quote
 
 
@@ -20,7 +20,8 @@ def save(path: Path, data: bytes) -> None:
 
 class Workspace:
     def __init__(self, path: Path, password: bytes, *, initialize: bool = False):
-        self.key = unlock(path, password)
+        self.encrypted_key = path.read_bytes()
+        self.key = unlock_bytes(self.encrypted_key, password)
         self.public = self.key.public_key().public_bytes_raw()
         self.path = path.resolve().with_suffix(".sales.sqlite3")
         if initialize:

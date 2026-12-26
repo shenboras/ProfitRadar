@@ -24,7 +24,11 @@ def create_key(path: Path, password: bytes) -> None:
 
 
 def unlock(path: Path, password: bytes) -> Ed25519PrivateKey:
-    key = pem.load_pem_private_key(path.read_bytes(), password)
+    return unlock_bytes(path.read_bytes(), password)
+
+
+def unlock_bytes(data: bytes, password: bytes) -> Ed25519PrivateKey:
+    key = pem.load_pem_private_key(data, password)
     if not isinstance(key, Ed25519PrivateKey):
         raise ValueError("Ed25519 anahtarı gerekli")
     return key
