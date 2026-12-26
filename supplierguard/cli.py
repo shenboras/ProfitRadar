@@ -3,11 +3,12 @@ import argparse
 import io
 import sys
 from collections.abc import Sequence
+from datetime import date
 from pathlib import Path
 from typing import NoReturn
 
-from supplierguard import messages
-from supplierguard.calculation import ReportRow, calculate_row
+from supplierguard import messages, options
+from supplierguard.calculation import DEFAULT_THRESHOLDS, ReportRow, Thresholds, calculate_row
 from supplierguard.csv_input import read_costs, read_store
 from supplierguard.errors import ErrorCode, SupplierGuardError
 from supplierguard.matching import match_tables
@@ -47,18 +48,25 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 def _run(arguments: argparse.Namespace) -> None:
+    period = options.parse_period(arguments.previous_date, arguments.current_date)
+    thresholds = options.parse_thresholds(arguments.cost_up_pct, arguments.low_margin_pct)
     ensure_output_is_not_input(arguments.output,
                                (arguments.store, arguments.previous, arguments.current))
     matched = match_tables(read_store(arguments.store), read_costs(arguments.previous),
                            read_costs(arguments.current))
-    rows = [calculate_row(variant) for variant in matched]
+    rows = [calculate_row(variant, thresholds) for variant in matched]
     write_atomic(arguments.output, render_report(rows))
-    _print_summary(arguments.output, rows)
+    _print_summary(arguments.output, rows, thresholds, period)
 
 
-def _print_summary(output: Path, rows: Sequence[ReportRow]) -> None:
+def _print_summary(output: Path, rows: Sequence[ReportRow], thresholds: Thresholds,
+                   period: tuple[date, date] | None) -> None:
     warned = sum(row.status != "OK" for row in rows)
-    print(messages.SUCCESS.format(path=output, total=len(rows), warned=warned))
+    period_text = (messages.PERIOD_UNKNOWN if period is None else
+                   messages.PERIOD.format(previous=period[0], current=period[1]))
+    print(messages.SUCCESS.format(
+        path=output, total=len(rows), warned=warned, cost_up=thresholds.cost_up_pct,
+        low_margin=thresholds.low_margin_pct, period=period_text))
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -69,6 +77,16 @@ def _build_parser() -> argparse.ArgumentParser:
     for name, text in (("--store", messages.STORE_HELP), ("--previous", messages.PREVIOUS_HELP),
                        ("--current", messages.CURRENT_HELP), ("--output", messages.OUTPUT_HELP)):
         group.add_argument(name, type=Path, required=True, metavar="CSV", help=text)
+    # Plain strings here: options.py reports precise, stable error codes.
+    group.add_argument(options.PREVIOUS_DATE, metavar=messages.DATE_METAVAR,
+                       help=messages.PREVIOUS_DATE_HELP)
+    group.add_argument(options.CURRENT_DATE, metavar=messages.DATE_METAVAR,
+                       help=messages.CURRENT_DATE_HELP)
+    group.add_argument(options.COST_UP, metavar=messages.PERCENT_METAVAR,
+                       help=messages.COST_UP_HELP.format(default=DEFAULT_THRESHOLDS.cost_up_pct))
+    group.add_argument(options.LOW_MARGIN, metavar=messages.PERCENT_METAVAR,
+                       help=messages.LOW_MARGIN_HELP.format(
+                           default=DEFAULT_THRESHOLDS.low_margin_pct))
     return parser
 
 
