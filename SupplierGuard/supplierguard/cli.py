@@ -1,0 +1,79 @@
+"""Command line interface: argument parsing, orchestration and exit codes."""
+import argparse
+import io
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+from typing import NoReturn
+
+from supplierguard import messages
+from supplierguard.calculation import ReportRow, calculate_row
+from supplierguard.csv_input import read_costs, read_store
+from supplierguard.errors import ErrorCode, SupplierGuardError
+from supplierguard.matching import match_tables
+from supplierguard.report import ensure_output_is_not_input, render_report, write_atomic
+
+EXIT_OK = 0
+EXIT_FAILURE = 1
+EXIT_INVALID = 2
+_FAILURE_CODES = frozenset({ErrorCode.INPUT_ACCESS, ErrorCode.OUTPUT_ACCESS,
+                            ErrorCode.INTERRUPTED, ErrorCode.INTERNAL_ERROR})
+
+
+class _HelpFormatter(argparse.HelpFormatter):
+    def add_usage(self, usage, actions, groups, prefix=None) -> None:
+        super().add_usage(usage, actions, groups, messages.USAGE_PREFIX)
+
+
+class _Parser(argparse.ArgumentParser):
+    def error(self, message: str) -> NoReturn:
+        # argparse messages are English and may echo user input.
+        raise SupplierGuardError(ErrorCode.INVALID_ARGUMENTS)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    _tolerate_legacy_consoles()
+    try:
+        _run(_build_parser().parse_args(argv))
+        return EXIT_OK
+    except SupplierGuardError as caught:
+        error = caught
+    except KeyboardInterrupt:
+        error = SupplierGuardError(ErrorCode.INTERRUPTED)
+    except Exception:  # last resort: a traceback could expose customer data
+        error = SupplierGuardError(ErrorCode.INTERNAL_ERROR)
+    print(messages.format_error(error), file=sys.stderr)
+    return EXIT_FAILURE if error.code in _FAILURE_CODES else EXIT_INVALID
+
+
+def _run(arguments: argparse.Namespace) -> None:
+    ensure_output_is_not_input(arguments.output,
+                               (arguments.store, arguments.previous, arguments.current))
+    matched = match_tables(read_store(arguments.store), read_costs(arguments.previous),
+                           read_costs(arguments.current))
+    rows = [calculate_row(variant) for variant in matched]
+    write_atomic(arguments.output, render_report(rows))
+    _print_summary(arguments.output, rows)
+
+
+def _print_summary(output: Path, rows: Sequence[ReportRow]) -> None:
+    warned = sum(row.status != "OK" for row in rows)
+    print(messages.SUCCESS.format(path=output, total=len(rows), warned=warned))
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = _Parser(prog="supplierguard", description=messages.DESCRIPTION, add_help=False,
+                     allow_abbrev=False, formatter_class=_HelpFormatter)
+    group = parser.add_argument_group(messages.OPTIONS_TITLE)
+    group.add_argument("-h", "--help", action="help", help=messages.HELP_HELP)
+    for name, text in (("--store", messages.STORE_HELP), ("--previous", messages.PREVIOUS_HELP),
+                       ("--current", messages.CURRENT_HELP), ("--output", messages.OUTPUT_HELP)):
+        group.add_argument(name, type=Path, required=True, metavar="CSV", help=text)
+    return parser
+
+
+def _tolerate_legacy_consoles() -> None:
+    """Escape Turkish letters a console code page lacks instead of failing."""
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(errors="backslashreplace")
