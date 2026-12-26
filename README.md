@@ -51,6 +51,15 @@ python3 -m supplierguard --store examples/shopify/store_export.csv --previous ex
 
 Mağazada başka tedarikçilerin ürünleri de varsa komutun sonuna `--unlisted-output report-unlisted.csv` ekleyin. Tedarikçi listelerinde hiç geçmeyen ürünler rapora alınmaz, bu dosyada listelenir. Örnek mağaza dosyası examples/shopify/store_export_multi_supplier.csv.
 
+Tedarikçi dosyası Türkçe Excel'den geliyorsa (noktalı virgül ve 12,50 gibi fiyatlar) eşlemeye şu iki satırı ekleyin ve dosyayı "CSV UTF-8" türüyle kaydedin. Örnekler examples/shopify klasöründeki _excel ile biten dosyalarda.
+
+~~~csv
+supplier,delimiter,,semicolon
+supplier,decimal_separator,,comma
+~~~
+
+Excel, 0042 gibi kodların başındaki sıfırları silebilir. Dosyayı kaydetmeden önce kod sütununu Metin biçimine alın.
+
 Kendi dosyanız için mapping.csv dosyasını kopyalayıp sütun adlarını ve sabit değerleri değiştirin.
 
 ## Teslim

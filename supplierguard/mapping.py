@@ -7,12 +7,17 @@ from supplierguard.models import ColumnMapping, FileMapping
 
 MAPPING_HEADER = ("file", "field", "column", "value")
 SKIP_FIELD = "skip_empty_rows"
+# Setting -> accepted words and their meaning. Words avoid quoting problems in CSV editors.
+_FORMATS = {
+    "delimiter": {"comma": ",", "semicolon": ";"},
+    "decimal_separator": {"dot": ".", "comma": ","},
+}
 _SHELF_PRICES = ("regular_price", "sale_price")
 _COMPARE_PRICES = ("price", "compare_at_price")
 _ALLOWED = {
     "store": frozenset({*COMMON_FIELDS, "variant_id", *_SHELF_PRICES, *_COMPARE_PRICES,
-                        SKIP_FIELD}),
-    "supplier": frozenset({*COMMON_FIELDS, "cost"}),
+                        SKIP_FIELD, *_FORMATS}),
+    "supplier": frozenset({*COMMON_FIELDS, "cost", *_FORMATS}),
 }
 _CONSTANT_FIELDS = frozenset(COMMON_FIELDS) - {"supplier_sku"}
 
@@ -29,7 +34,9 @@ def load_mapping(path: Path) -> ColumnMapping:
 
 
 def _read_entries(path: Path) -> _Entries:
-    header, rows = read_rows(path)
+    header, rows = read_rows(path, ",")
+    if header == [";".join(MAPPING_HEADER)]:  # the same fixed header, saved by Turkish Excel
+        header, rows = read_rows(path, ";")
     if tuple(header) != MAPPING_HEADER:
         raise SupplierGuardError(ErrorCode.INVALID_HEADER, path, 1)
     entries: _Entries = {}
@@ -51,6 +58,10 @@ def _check_source(path: Path, line: int, name: str, field: str, column: str, val
     if field == SKIP_FIELD:
         if column or value not in ("yes", "no"):
             raise SupplierGuardError(ErrorCode.MAPPING_SKIP_OPTION, path, line, name)
+        return
+    if field in _FORMATS:
+        if column or value not in _FORMATS[field]:
+            raise SupplierGuardError(ErrorCode.MAPPING_FORMAT_OPTION, path, line, name)
         return
     if bool(column) == bool(value):
         raise SupplierGuardError(ErrorCode.MAPPING_SOURCE, path, line, name)
@@ -84,5 +95,11 @@ def _file_mapping(path: Path, entries: _Entries, file: str,
         else:
             Record(path, line, {field: value}, {field: f"{file}.{field}"}).check_constant(field)
             constants[field] = value
-    _, _, skip = entries.get((file, SKIP_FIELD), (0, "", "no"))
-    return FileMapping(columns, constants, skip == "yes")
+    skip = _setting(entries, file, SKIP_FIELD, "no") == "yes"
+    delimiter = _FORMATS["delimiter"][_setting(entries, file, "delimiter", "comma")]
+    decimal = _FORMATS["decimal_separator"][_setting(entries, file, "decimal_separator", "dot")]
+    return FileMapping(columns, constants, skip, delimiter, decimal)
+
+
+def _setting(entries: _Entries, file: str, field: str, default: str) -> str:
+    return entries[file, field][2] if (file, field) in entries else default
