@@ -2,5 +2,5 @@
 __pycache__/
 *.py[cod]
 .supplierguard-*.tmp
-# Generated reports may contain real store data.
-/report*.csv
+# CSV files placed next to the program may contain real store data.
+/*.csv

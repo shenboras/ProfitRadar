@@ -31,6 +31,10 @@ python3 -m unittest discover -s tests -v
 python3 tests/acceptance.py
 ~~~
 
+### Pencereyle kullanım
+
+Windows'ta SupplierGuard.pyw, macOS'ta SupplierGuard.command dosyasına çift tıklayın. Dosyaları seçip Rapor oluştur düğmesine basın. Denemek için examples/shopify klasöründeki uydurma dosyaları kullanabilirsiniz. Ayrıntılar docs/ARAYUZ.md dosyasında.
+
 ### Tarih ve eşik seçenekleri (v0.2, isteğe bağlı)
 
 Aynı komutun sonuna eklenir. Kurallar docs/V02.md dosyasında.
