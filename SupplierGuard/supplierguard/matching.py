@@ -1,5 +1,5 @@
 """Exact matching of store variants with previous and current supplier costs."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 
 from supplierguard.errors import ErrorCode, SupplierGuardError
@@ -32,6 +32,19 @@ def match_tables(store: Table[StoreRow], previous: Table[CostRow],
                        previous_by_key[row.key].cost, current_by_key[row.key].cost)
         for row in store.rows
     ]
+
+
+def split_unlisted(store: Table[StoreRow], previous: Table[CostRow],
+                   current: Table[CostRow]) -> tuple[Table[StoreRow], tuple[StoreRow, ...]]:
+    """Separate store rows that neither supplier file mentions.
+
+    A key found in only one supplier file stays in the table, so match_tables still
+    reports its missing cost.
+    """
+    known = {row.key for table in (previous, current) for row in table.rows}
+    listed = tuple(row for row in store.rows if row.key in known)
+    unlisted = tuple(row for row in store.rows if row.key not in known)
+    return replace(store, rows=listed), unlisted
 
 
 def _index_costs(store: Table[StoreRow], costs: Table[CostRow]) -> dict[Key, CostRow]:
