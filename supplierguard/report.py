@@ -5,7 +5,7 @@ import os
 import shutil
 import uuid
 from collections.abc import Iterable, Sequence
-from dataclasses import astuple, fields
+from dataclasses import astuple, dataclass, fields
 from decimal import Decimal
 from pathlib import Path
 
@@ -17,25 +17,44 @@ REPORT_FIELDS = tuple(field.name for field in fields(ReportRow))
 UNLISTED_FIELDS = ("store_line", "variant_id", "supplier_sku")
 
 
-def render_report(rows: Iterable[ReportRow]) -> str:
-    stream = io.StringIO(newline="")
-    writer = csv.writer(stream, lineterminator="\r\n")
-    writer.writerow(REPORT_FIELDS)
-    for row in sorted(rows, key=lambda item: item.variant_id):
-        # Amounts and percentages already have at most two decimals; this only pads zeros.
-        writer.writerow(format(value, ".2f") if isinstance(value, Decimal) else value
-                        for value in astuple(row))
-    return stream.getvalue()
+@dataclass(frozen=True)
+class OutputFormat:
+    delimiter: str
+    decimal_separator: str
+    prefix: str
 
 
-def render_unlisted(rows: Iterable[StoreRow]) -> str:
+STANDARD = OutputFormat(",", ".", "")
+EXCEL_TR = OutputFormat(";", ",", "\ufeff")  # Excel needs the BOM to recognise UTF-8
+
+
+def render_report(rows: Iterable[ReportRow], style: OutputFormat = STANDARD) -> str:
+    ordered = sorted(rows, key=lambda item: item.variant_id)
+    return _render_csv(REPORT_FIELDS, (astuple(row) for row in ordered), style)
+
+
+def render_unlisted(rows: Iterable[StoreRow], style: OutputFormat = STANDARD) -> str:
     """List excluded store variants; their supplier is unknown and is not claimed."""
+    ordered = sorted(rows, key=lambda item: item.variant_id)
+    return _render_csv(UNLISTED_FIELDS, ((row.line, row.variant_id, row.key.supplier_sku)
+                                         for row in ordered), style)
+
+
+def _render_csv(header: Sequence[str], rows: Iterable[Sequence[object]],
+                style: OutputFormat) -> str:
     stream = io.StringIO(newline="")
-    writer = csv.writer(stream, lineterminator="\r\n")
-    writer.writerow(UNLISTED_FIELDS)
-    writer.writerows((row.line, row.variant_id, row.key.supplier_sku)
-                     for row in sorted(rows, key=lambda item: item.variant_id))
+    stream.write(style.prefix)
+    writer = csv.writer(stream, delimiter=style.delimiter, lineterminator="\r\n")
+    writer.writerow(header)
+    for row in rows:
+        writer.writerow(_format_number(value, style) if isinstance(value, Decimal) else value
+                        for value in row)
     return stream.getvalue()
+
+
+def _format_number(value: Decimal, style: OutputFormat) -> str:
+    # Amounts and percentages already have at most two decimals; this only pads zeros.
+    return format(value, ".2f").replace(".", style.decimal_separator)
 
 
 def ensure_outputs_differ(first: Path, second: Path) -> None:

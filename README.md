@@ -41,6 +41,10 @@ Aynı komutun sonuna eklenir. Kurallar docs/V02.md dosyasında.
 
 Tarihler dosyaların yer değiştirmesini yakalar. Eşik verilmezse %5 ve %20 kullanılır.
 
+### Raporu Türkçe Excel'de açmak (v0.2, isteğe bağlı)
+
+Komutun sonuna `--output-format excel-tr` ekleyin. Rapor noktalı virgül ve virgüllü ondalıkla yazılır. Excel, 0042 gibi kodları 42 olarak gösterebilir; dosyadaki değer doğrudur.
+
 ### Shopify dosyasıyla kullanım (v0.2)
 
 Sütunların anlamı bir eşleme dosyasında yazılır. Uydurma örnek dosyalar examples/shopify klasöründe. Tek satır olarak çalıştırın; Windows'ta python3 yerine py -3 yazın.

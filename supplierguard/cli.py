@@ -53,6 +53,7 @@ def _run(arguments: argparse.Namespace) -> None:
     period = options.parse_period(arguments.previous_date, arguments.current_date,
                                   required=arguments.mapping is not None)
     thresholds = options.parse_thresholds(arguments.cost_up_pct, arguments.low_margin_pct)
+    style = options.parse_output_format(arguments.output_format)
     inputs = [arguments.store, arguments.previous, arguments.current]
     if arguments.mapping is not None:
         inputs.append(arguments.mapping)
@@ -71,10 +72,10 @@ def _run(arguments: argparse.Namespace) -> None:
     unlisted = ()
     if arguments.unlisted_output is not None:
         store, unlisted = split_unlisted(store, previous, current)
-        outputs.append((arguments.unlisted_output, render_unlisted(unlisted)))
+        outputs.append((arguments.unlisted_output, render_unlisted(unlisted, style)))
     rows = [calculate_row(variant, thresholds)
             for variant in match_tables(store, previous, current)]
-    outputs.append((arguments.output, render_report(rows)))
+    outputs.append((arguments.output, render_report(rows, style)))
     write_files(outputs)
     _print_summary(arguments.output, rows, thresholds, period)
     if store.skipped_rows:
@@ -103,6 +104,8 @@ def _build_parser() -> argparse.ArgumentParser:
         group.add_argument(name, type=Path, required=True, metavar="CSV", help=text)
     group.add_argument("--mapping", type=Path, metavar="CSV", help=messages.MAPPING_HELP)
     group.add_argument(options.UNLISTED, type=Path, metavar="CSV", help=messages.UNLISTED_HELP)
+    group.add_argument(options.OUTPUT_FORMAT, metavar=messages.FORMAT_METAVAR,
+                       help=messages.OUTPUT_FORMAT_HELP)
     # Plain strings here: options.py reports precise, stable error codes.
     group.add_argument(options.PREVIOUS_DATE, metavar=messages.DATE_METAVAR,
                        help=messages.PREVIOUS_DATE_HELP)
