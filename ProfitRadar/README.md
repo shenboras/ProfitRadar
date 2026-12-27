@@ -1,8 +1,34 @@
-# Nexvora ProfitRadar 1.0.0
+# Nexvora ProfitRadar · Portföy projesi
+
+ProfitRadar, Shopify siparişlerini ürün maliyetleri ve sipariş giderleriyle birleştirerek **hangi SKU’nun katkısının düştüğünü ve nedenini** gösteren yerel bir e-ticaret pilotu. Katkı, vergi hariç sipariş gelirinden ürün maliyeti ve değişken giderler çıkarılarak hesaplanır.
+
+## 90 saniyelik demo
+
+Python 3.14 ile `ProfitRadar` klasöründen çalıştırın. Demo ek paket ve Shopify hesabı gerektirmez. Tarayıcıda iki dönem karşılaştırması açılır. Örnek siparişler geçici bir SQLite veritabanında saklanır.
+
+```sh
+python3.14 -m tools.portfolio_demo
+```
+
+1. **Dönem karşılaştırması.** Örnek katkı ilk dönemde **390 TL**, ikinci dönemde **180 TL**. Fark **−210 TL**.
+2. **SKU uyarısı.** `MUG` satış adedi 2’den 1’e düşüyor. Adet etkisi **−195 TL**, gider etkisi **−15 TL**. İki etki toplam farkla eşleşiyor.
+3. **Eksik veri ve takip.** İlk dönemin özet dışı siparişlerinde `BAG` için eksik maliyeti görün. `MUG` uyarısını okundu veya çözüldü olarak işaretleyin, ardından durumun korunduğunu görmek için sayfayı yenileyin. Aynı anonim örnek CSV’yi tekrar yüklediğinizde **0 yeni sipariş** görünür.
+
+[Tam ekran görüntüsü](docs/images/portfolio-shopify-alert.png) · [Örnek Shopify CSV’si](tests/fixtures/shopify_seller_orders_anonymous.csv) · [Pilot kullanım kılavuzu](docs/SHOPIFY_PILOT.md)
+
+## Teknik yaklaşım ve doğrulama
+
+- **Finans motoru.** Parasal hesapları kesin aritmetik ve açık para birimiyle yürütür. SKU maliyetini sipariş tarihine göre seçer. Gerekli girdileri eksik siparişler katkı toplamının dışında kalır.
+- **Yerel pilot.** Python, SQLite ve yerel HTML/JavaScript tarayıcı arayüzü kullanır. Anonim CSV aktarımı ve uyarı geçmişi otomatik testlerle doğrulanır. Ayrı Tkinter masaüstü arayüzü Türkçe, İngilizce ve Bulgarca sunulur.
+- **Shopify test mağazası.** Pilot oturumlarında sipariş aktarımı ilk seferde 1, tekrarda 0 yeni sipariş üretti. BulkEditor’da açık onaylı fiyat değişikliği, geri alma ve yarım kalan toplu işleme devam denendi. Aynı onayın tekrarında 0 yazım görüldü.
+
+**Durum.** Tek geliştiricili yerel portföy pilotu. Gerçek satıcı CSV’siyle kabul testi, müşteri doğrulaması ve ücretli SaaS yayını tamamlanmadı. Demo verileri sentetiktir.
+
+## Sürüm ve eski dağıtım bilgileri
 
 Tek mağazanın sipariş katkısını yerel olarak hesaplar. Python 3.14 ile test edildi. Temel raporlar ek paket gerektirmez. Excel ve PDF için aşağıdaki isteğe bağlı paketleri kullanın. Rapor üretimi çevrimdışıdır.
 
-## Standart ve Pro · Derleme 3
+## Standart ve Pro · Önceki dağıtım
 
 [Planlar, fiyatlandırma, lisans düzenleme ve yedekleme](PLANS.md). Standart CSV, Shopify sipariş katkısı ve SKU maliyetleri ücretsizdir. Ürün katkısı, reklam, mutabakat ve Excel/PDF örnek komutları etkin Pro gerektirir. Sabit örneklerle pilot provası herkese açıktır.
 
@@ -246,16 +272,33 @@ Liste dışındaki kodlar reddedilir. Kur dönüşümü yapılmaz.
 
 [Shopify sipariş dışa aktarma belgesi](https://help.shopify.com/en/manual/fulfillment/managing-orders/exporting-orders) üzerinden sipariş CSV biçimini inceleyebilirsiniz. İşlem geçmişi CSV'si desteklenmez. Tek mağazadan rapora dahil etmek istediğiniz siparişleri seçin. İptal ve ödeme durumları otomatik filtrelenmez.
 
+### 1.2 dosya sözleşmesi
+
+Tarihsel fiyat için aşağıdaki gibi dört sütun kullanın.
+
+```csv
+sku,currency,unit_cost,valid_from
+MUG,EUR,12.50,2026-01-01
+MUG,EUR,14.00,2026-12-02
+```
+
+Siparişin CSV’deki takvim gününde başlayan veya daha önce başlamış en son maliyet geçerlidir. Tarihler dahil, dosya sırası serbesttir. Tarihli listede boş tarih, aynı gün için ikinci fiyat veya sipariş tarihinde geçerli fiyat bulunmaması işlemi durdurur. Önceki satırları koruyun. Uygulama dosya geçmişini kendisi saklamaz.
+
+- Shopify verisinde isteğe bağlı sales_basis alanı kullanılıyorsa ilk satırda net_ex_tax beklenir. Kaynak satışın indirim sonrası ve vergi hariç olduğunu dosyayı sağlayan kişi doğrulamalıdır. Matrah dönüşümü yapılmaz.
+- Giderlerde refund_tax sütunu isteğe bağlıdır. Örneğin 12 EUR brüt kısmi iade için refund 10 ve refund_tax 2 girin. Toplam Refunded Amount ile aynı olmalıdır. Taxes varsa vergi farkı onu aşamaz. Yalnız tam iadede fark tam olarak Taxes değerine eşitse refund_tax boş kalabilir. İadesiz recovered_cost desteklenmez.
+- Shopify kontrol dosyasında product_cost iadeden önceki katalog toplamı, standart CSV’de zaten düzeltilmiş maliyettir. Katkı giderinde geri kazanım yalnız bir kez düşülür. Mutabakat sipariş, satış, gider, katkı, reklam ve ürün maliyeti toplamlarını karşılaştırır. Sadece maliyet raporunda sipariş sayısı ve maliyet kontrol edilir. Tek tek işlemlerin doğruluğunu kanıtlamaz.
+- Lineitem id verildiğinde her satırda dolu ve sipariş içinde tekil olmalıdır. Kimlik yokken aynı SKU ve adetle tekrarlanan satırlar açık kimlik gerektirir. Farklı adetli kopyalar bu yöntemle ayırt edilemez.
+
 ### 1. Ürün maliyetlerini kontrol edin
 
 ```sh
 python3 -m profitradar examples/shopify.csv --sku-costs examples/sku_costs.csv
 ```
 
-- [Sipariş örneği](examples/shopify.csv) gereken İngilizce sütunları gösterir. Name, Created at, Currency, Subtotal, Shipping, Refunded Amount, Lineitem sku ve Lineitem quantity zorunludur. Sütunlar farklı sırada olabilir. Ek sütunlar yok sayılır. Başlıklar benzersiz olmalıdır.
+- [Sipariş örneği](examples/shopify.csv) gereken İngilizce sütunları gösterir. Name, Created at, Currency, Subtotal, Shipping, Refunded Amount, Lineitem sku ve Lineitem quantity zorunludur. Sütunlar farklı sırada olabilir. Tanınmayan ek sütunlar yok sayılır. Başlıklar benzersiz olmalıdır.
 - Her ürün satırında aynı siparişin Name değeri tekrarlanmalıdır. Bir siparişin satırlarını bitişik tutun. İlk satırda tarih (ISO 8601), para birimi ve üç tutar bulunmalıdır. Devam satırlarında üç tutarı boş bırakın. Tarih ve para birimi tekrarlanırsa aynı gün ve para birimi beklenir.
-- [Maliyet listesinde](examples/sku_costs.csv) her sku ve currency çifti için tek bir unit_cost girin. Baş ve son boşluklar temizlenir. Büyük/küçük harf ve baştaki sıfırlar önemlidir. Aynı liste tüm tarihlere uygulanır. Maliyet değiştiyse dönemleri ayrı çalıştırın.
-- Her satırın pozitif tam sayı adedi birim maliyetle çarpılır. Aynı SKU birden fazla satırda varsa hepsi sayılır. Eksik eşleşme tüm raporu durdurur.
+- [Maliyet listesinde](examples/sku_costs.csv) her sku ve currency çifti için tek bir unit_cost girin. Baş ve son boşluklar temizlenir. Büyük/küçük harf ve baştaki sıfırlar önemlidir. Bu üç sütunlu biçim tüm tarihlere uygulanır. Tarihli maliyet seçeneği aşağıdadır.
+- Her satırın pozitif tam sayı adedi birim maliyetle çarpılır. Aynı siparişte aynı SKU ve adet tekrarlanıyorsa her kalem için benzersiz Lineitem id gerekir. Eksik eşleşme tüm raporu durdurur.
 
 Örnek sonuçta #101 için 2 × 12,50 + 20,00 = 45,00 EUR bulunur. Bu aşamada geri kazanılan stok henüz düşülmez.
 
@@ -353,3 +396,18 @@ Net satış kargo geliri ve iadeleri içerir. Sıfır paydada oran tanımsızdı
 **Kapsam sınırı** — Yalnızca siparişlere dağıtılmış harcamalar ölçülür. Satış getirmeyen reklamların dağıtılmamış maliyeti ve reklam platformlarındaki toplam bütçe içe aktarılmaz. Bu nedenle ROAS platform raporundan farklı olabilir. Kampanya eşleştirmesi kullanıcı beyanına dayanır. Reklamın satışa etkisini tek başına kanıtlamaz.
 
 `profitradar/ads.py` hesaplamaları, `profitradar/campaigns.py` eşleştirme doğrulamasını yürütür. İlgili testleri çalıştırmak için `python3 -m unittest tests.test_ads tests.test_campaigns tests.test_ads_cli -v` kullanın.
+
+### Aurora Elite 1.3 kaynak eşleşmesi
+
+AuroraDesktop ayrı bir kaynak klasörüdür. Bu klasörde `shasum -a 256 -c "$PROFITRADAR/aurora-1.3.sha256"` ile pilot kaynaklarının sürüm eşleşmesini denetleyin. PROFITRADAR, çekirdeğin kök yoludur. Her iki Aurora derleyicisi core.sha256 ile motoru denetler. Motor değiştiğinde testlerden sonra ProfitRadar kökünden `shasum -a 256 profitradar/*.py` çıktısıyla bu listeyi güncelleyin. Aurora kaynakları değişirse sürüm listesini de yenileyin. Özet listesi kaynakların yedeği değildir.
+
+## Kayıp Radarı · Aurora Pro 1.3
+
+1. Aurora’da Pro lisansıyla **Kayıp Radarı** sekmesini açın. Nexvora Store örneğinde 30 günü seçin. 44 zararlı sipariş, −638,04 EUR negatif katkı ve −2,05 yüzde puan oran değişimi beklenir. 90 günlük örnekte 122 zararlı siparişin katkısı −2.165,28 EUR. Önceki 90 günlük veri bulunmuyor.
+2. En büyük kaybı açın. Her sipariş bir kez sayılır. Sıralama iade ve gider tutarlarına dayanır. Bir kalemin sıfırlanması diğer tutarlar sabitken başabaşa yetebilir. Bu hesap neden kanıtı veya tasarruf taahhüdü sağlamaz.
+3. Pencereler son sipariş gününden geriye doğru bitişik 7, 30 veya 90 takvim günüdür. Önceki dönem başlangıcına kadar uzanan kayıt ve önceki dönemde sipariş gerekir. Eksik günler otomatik doğrulanmaz. Net satış sıfırsa oran farkı gösterilmez. Oran değişimi toplam katkı / toplam net satış üzerinden hesaplanır.
+4. İki dönemdeki ortak SKU’ların adet ağırlıklı brüt katalog maliyeti karşılaştırılır. Etki, yuvarlanmamış birim maliyet farkı × güncel adettir. Geri kazanım öncesi tutardır. Zarar toplamına eklenmez. Shopify kalem fiyatları ve tarihsel katalog gerekir. Sabit katalog geçmiş değişimi gösteremez.
+5. Kendi CSV dosyalarınızı yüklediğinizde benzersiz bir mağaza kodu girin. **Referansı yönet → Kaydet / üzerine yaz** seçeneğini kullanın. Düzeltilmiş dosyaları yükleyip aynı kod, kaynak türü ve dönem uzunluğuyla **Karşılaştır** seçin. Her kombinasyonda tek referans tutulur. Kimliği ve tarihi eşleşen siparişin katkısı sıfıra veya üstüne çıktıysa zarardan çıkmış sayılır. İlk kez görülenler ve eşleşmeyenler ayrıca belirtilir. Otomatik mağaza doğrulaması yoktur.
+6. Kayıt isteğe bağlıdır. Yerel ~/.nexvora/profitradar/leaks klasöründe sipariş kimliği özeti, gün, zarar tutarı ve tarih aralığı tutulur. Dosya şifreli değildir. Özetleme anonimlik garantisi vermez. **Referansı sil** ile ilgili kaydı kaldırın. Örnek mağazada kayıt düğmeleri gösterilmez.
+
+Uyarılar rapor yüklemesinde hesaplanır. Arka planda izleme, bildirim gönderimi ve ayrı radar Excel/PDF çıktısı bulunmaz. Tkinter ve CLI raporları mevcut kapsamını korur.

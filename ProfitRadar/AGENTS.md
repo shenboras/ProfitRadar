@@ -2,7 +2,9 @@
 
 ## Proje devri
 
-Müstecep ve ortağı, e-ticaret ve dropshipping satıcılarına yönelik araçlar geliştiriyor. Türkçe iletişim kur. Kodda İngilizce adlar kullan. İki kişilik ekip, düşük bütçe, MacBook M1 Pro ve Python 3.14 ortamını dikkate al. Komutları ve önemli kararları kısa açıklamalarla aktar.
+ProfitRadar tek geliştiriciyle sürdürülür. Türkçe iletişim kur. Kodda İngilizce adlar kullan. Düşük bütçeyi, MacBook M1 Pro ve Python 3.14 ortamını dikkate al. Komutları ve önemli kararları kısa açıklamalarla aktar.
+
+Geliştirme işlerini [ürün yol haritasındaki](docs/PRODUCT_ROADMAP.md) sıraya göre küçük ve uçtan uca doğrulanabilir adımlarda ele al. Öncelik mevcut Shopify pilotu, finansal doğruluk ve bakım kolaylığıdır. SupplierGuard çıktısı geldiğinde mevcut CSV sözleşmesiyle doğrulanır. ProfitRadar doğrulamalarında repodaki test verileri ve yerel maliyet girişi kullanılabilir.
 
 **Yeniden başlangıç kararı** — Eski 0.1 ve 0.2 paketleri deneysel prototiplerdir. 0.3 çalışması durduruldu. Yeni v0.1'i sıfırdan geliştir. Eski prototiplerin kodunu taşıma. InvoiceFlow ayrı bir projedir. Mevcut kullanıcı dosyalarını incele ve koru.
 

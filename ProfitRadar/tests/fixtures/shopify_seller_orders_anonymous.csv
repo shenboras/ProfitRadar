@@ -1,0 +1,5 @@
+Name,Created at,Currency,Subtotal,Shipping,Taxes,Total,Refunded Amount,Financial Status,Cancelled at,Lineitem sku,Lineitem quantity,Lineitem id
+#201,2026-12-22 12:00:00 +0300,TRY,500.00,0,100.00,600.00,0,paid,,MUG,1,201-1
+#201,,,,,,,,,,MUG,1,201-2
+#202,2026-12-23 12:00:00 +0300,TRY,250.00,0,50.00,300.00,0,paid,,MUG,1,202-1
+#203,2026-12-22 13:00:00 +0300,TRY,100.00,0,20.00,120.00,0,paid,,BAG,1,203-1

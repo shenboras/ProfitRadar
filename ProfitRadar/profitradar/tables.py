@@ -9,7 +9,8 @@ from .inputs import MAX_ID, Records, csv_file
 from .reader import PRECISION
 
 
-def read_table(path: Path, required: set[str], consume: Callable[[dict[str, str]], None]) -> None:
+def read_table(path: Path, required: set[str], consume: Callable[[dict[str, str]], None],
+               *, optional: frozenset[str] = frozenset()) -> None:
     with csv_file(path) as stream:
         reader = Records(stream)
         try:
@@ -18,7 +19,7 @@ def read_table(path: Path, required: set[str], consume: Callable[[dict[str, str]
                 raise InputError("columns", ', '.join(sorted(missing)))
             if len(header) != len(set(header)):
                 raise InputError("duplicate_column")
-            indexes = [(i, key) for i, key in enumerate(header) if key in required]
+            indexes = [(i, key) for i, key in enumerate(header) if key in required or key in optional]
             for row in reader:
                 if len(row) != len(header):
                     raise InputError("mismatch")

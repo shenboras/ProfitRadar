@@ -19,6 +19,7 @@ class Order:
     fees: int
     ads: int
     other_cost: int
+    recovered_cost: int = 0  # Already deducted from product_cost.
 
     @property
     def net_sales(self) -> int:

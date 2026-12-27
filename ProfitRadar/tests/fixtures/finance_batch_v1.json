@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "tenant_id": "pilot",
+  "store_id": "sample",
+  "batch_id": "batch-1",
+  "orders": [
+    {
+      "external_id": "A",
+      "store_business_date": "2026-12-01",
+      "currency": "EUR",
+      "tax_basis": "net_ex_tax",
+      "sales": {
+        "currency": "EUR",
+        "minor_units": "10000"
+      },
+      "shipping_income": {
+        "currency": "EUR",
+        "minor_units": "0"
+      },
+      "refunded_gross": {
+        "currency": "EUR",
+        "minor_units": "12000"
+      },
+      "taxes": {
+        "currency": "EUR",
+        "minor_units": "2000"
+      },
+      "lines": [
+        {
+          "external_id": "L1",
+          "variant_id": "A",
+          "quantity": 1
+        }
+      ],
+      "expenses": {
+        "shipping_cost": {
+          "currency": "EUR",
+          "minor_units": "100"
+        },
+        "fees": {
+          "currency": "EUR",
+          "minor_units": "0"
+        },
+        "ads": {
+          "currency": "EUR",
+          "minor_units": "0"
+        },
+        "other_cost": {
+          "currency": "EUR",
+          "minor_units": "0"
+        },
+        "refund": {
+          "currency": "EUR",
+          "minor_units": "10000"
+        },
+        "refund_tax": {
+          "currency": "EUR",
+          "minor_units": "2000"
+        },
+        "recovered_cost": {
+          "currency": "EUR",
+          "minor_units": "4000"
+        }
+      }
+    },
+    {
+      "external_id": "B",
+      "store_business_date": "2026-12-02",
+      "currency": "EUR",
+      "tax_basis": "net_ex_tax",
+      "sales": {
+        "currency": "EUR",
+        "minor_units": "10000"
+      },
+      "shipping_income": {
+        "currency": "EUR",
+        "minor_units": "0"
+      },
+      "refunded_gross": {
+        "currency": "EUR",
+        "minor_units": "2400"
+      },
+      "taxes": {
+        "currency": "EUR",
+        "minor_units": "2000"
+      },
+      "lines": [
+        {
+          "external_id": "L1",
+          "variant_id": "A",
+          "quantity": 1
+        }
+      ],
+      "expenses": {
+        "shipping_cost": {
+          "currency": "EUR",
+          "minor_units": "100"
+        },
+        "fees": {
+          "currency": "EUR",
+          "minor_units": "0"
+        },
+        "ads": {
+          "currency": "EUR",
+          "minor_units": "0"
+        },
+        "other_cost": {
+          "currency": "EUR",
+          "minor_units": "0"
+        },
+        "refund": {
+          "currency": "EUR",
+          "minor_units": "2000"
+        },
+        "refund_tax": {
+          "currency": "EUR",
+          "minor_units": "400"
+        },
+        "recovered_cost": {
+          "currency": "EUR",
+          "minor_units": "0"
+        }
+      }
+    },
+    {
+      "external_id": "C",
+      "store_business_date": "2026-12-02",
+      "currency": "USD",
+      "tax_basis": "net_ex_tax",
+      "sales": {
+        "currency": "USD",
+        "minor_units": "10000"
+      },
+      "shipping_income": {
+        "currency": "USD",
+        "minor_units": "0"
+      },
+      "refunded_gross": {
+        "currency": "USD",
+        "minor_units": "0"
+      },
+      "taxes": {
+        "currency": "USD",
+        "minor_units": "0"
+      },
+      "lines": [
+        {
+          "external_id": "L1",
+          "variant_id": "A",
+          "quantity": 1
+        }
+      ],
+      "expenses": {
+        "shipping_cost": {
+          "currency": "USD",
+          "minor_units": "100"
+        },
+        "fees": {
+          "currency": "USD",
+          "minor_units": "0"
+        },
+        "ads": {
+          "currency": "USD",
+          "minor_units": "0"
+        },
+        "other_cost": {
+          "currency": "USD",
+          "minor_units": "0"
+        },
+        "refund": {
+          "currency": "USD",
+          "minor_units": "0"
+        },
+        "refund_tax": {
+          "currency": "USD",
+          "minor_units": "0"
+        },
+        "recovered_cost": {
+          "currency": "USD",
+          "minor_units": "0"
+        }
+      }
+    }
+  ],
+  "cost_versions": [
+    {
+      "variant_id": "A",
+      "currency": "EUR",
+      "valid_from": "2026-12-01",
+      "valid_to": "2026-12-02",
+      "unit_cost": {
+        "currency": "EUR",
+        "minor_units": "4000"
+      }
+    },
+    {
+      "variant_id": "A",
+      "currency": "EUR",
+      "valid_from": "2026-12-02",
+      "valid_to": null,
+      "unit_cost": {
+        "currency": "EUR",
+        "minor_units": "5000"
+      }
+    },
+    {
+      "variant_id": "A",
+      "currency": "USD",
+      "valid_from": "2026-12-01",
+      "valid_to": null,
+      "unit_cost": {
+        "currency": "USD",
+        "minor_units": "3000"
+      }
+    }
+  ]
+}

@@ -61,12 +61,12 @@ def _calculate(mode: str, files: dict[str, Path]) -> Results:
         orders = build_orders(purchases, load_expenses(files["expenses"]))
         if mode == "products":
             products = summarize_products(orders, {p.name: p.items for p in purchases})
-            return Results(summarize(orders), [], products)
+            return Results(summarize(orders), [], products, orders=orders)
     if mode in AD_MODES:
         assignments = {}
         if "campaigns" in files:
             assignments = load_campaigns(files["campaigns"], {o.order_id for o in orders})
-        return Results(summarize(orders), [], advertising=analyze(orders, assignments))
+        return Results(summarize(orders), [], advertising=analyze(orders, assignments), orders=orders)
     return Results(summarize(orders), [], orders=orders)
 
 

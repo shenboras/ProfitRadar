@@ -64,10 +64,9 @@ def collect(result: Results, mode: str) -> Totals:
     for order in result.orders:
         values = totals[order.currency]
         values["ads"] = values.get("ads", 0) + order.ads
-        if mode == "standard":
-            values["product_cost"] = values.get("product_cost", 0) + order.product_cost
-    for currency, report in result.advertising.items():
-        totals[currency]["ads"] = report.total.spend
+        # Shopify controls use gross catalog cost, before inventory recovery.
+        gross = order.product_cost + order.recovered_cost
+        values["product_cost"] = values.get("product_cost", 0) + gross
     return totals
 
 
@@ -98,7 +97,7 @@ def _compare_result(result: Results, mode: str, controls: Totals) -> list[Differ
         differences.extend(compare(totals, grouped, internal=True))
     if mode in ("ads", "shopify_ads"):
         ad_totals = {code: dict(orders=ad.total.count, net_sales=ad.total.sales,
-                                contribution=ad.total.contribution)
+                                contribution=ad.total.contribution, ads=ad.total.spend)
                      for code, ad in result.advertising.items()}
         differences.extend(compare(totals, ad_totals, internal=True))
         grouped = {code: dict(orders=sum(g.count for g in ad.groups),

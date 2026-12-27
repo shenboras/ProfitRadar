@@ -11,7 +11,7 @@ from tools import commercial
 
 class CommercialTests(unittest.TestCase):
     def test_local_channel(self) -> None:
-        self.assertEqual(DISPLAY_VERSION, "1.0.0")
+        self.assertEqual(DISPLAY_VERSION, "1.3.0")
         self.assertEqual(distribution(), "local")
 
     def test_approvals(self) -> None:

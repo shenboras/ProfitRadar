@@ -4,10 +4,10 @@ import plistlib
 import sys
 from pathlib import Path
 
-__version__ = "1.0.0"
+__version__ = "1.3.0"
 APP_NAME = "ProfitRadar"
 BUNDLE_ID = "com.nexvora.profitradar"
-BUILD_NUMBER = "4"
+BUILD_NUMBER = "6"
 DISPLAY_VERSION = __version__
 
 

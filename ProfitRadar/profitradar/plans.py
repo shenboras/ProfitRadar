@@ -10,7 +10,7 @@ FREE_DAYS = {"trial": 14, "pilot": 30}
 OFFERS = {"annual": ANNUAL_EUR, "launch": LAUNCH_EUR, "renewal": ANNUAL_EUR,
           "trial": 0, "pilot": 0}
 STANDARD_MODES = frozenset({"standard", "cost", "full"})
-PRO_FEATURES = frozenset({"products", "ads", "shopify_ads", "reconcile", "xlsx", "pdf", "branded"})
+PRO_FEATURES = frozenset({"leaks", "products", "ads", "shopify_ads", "reconcile", "xlsx", "pdf", "branded"})
 
 
 def last_day(offer: str, start: date) -> date:

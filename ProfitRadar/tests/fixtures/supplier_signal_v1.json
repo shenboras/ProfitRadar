@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "event_id": "supplier-change-1",
+  "supplier_id": "vendor",
+  "supplier_sku": "SUP-A",
+  "observed_on": "2026-12-01",
+  "source_ref": "supplierguard:fixture:1",
+  "currency": "EUR",
+  "previous_cost": {"currency": "EUR", "minor_units": "5000"},
+  "new_cost": {"currency": "EUR", "minor_units": "5500"}
+}
