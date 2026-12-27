@@ -1,6 +1,0 @@
-.DS_Store
-__pycache__/
-*.py[cod]
-.supplierguard-*.tmp
-# CSV files placed next to the program may contain real store data.
-/*.csv

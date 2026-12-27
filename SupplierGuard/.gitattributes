@@ -1,2 +1,0 @@
-# Keep fixture bytes identical on every platform.
-*.csv -text
